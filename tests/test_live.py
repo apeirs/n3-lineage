@@ -5,6 +5,7 @@ import unittest
 
 from helpers import FLM, POLICY, ROUTER
 from n3lineage.check import check_update
+from n3lineage.diff import diff_code
 from n3lineage.lineage import counters_at, find_changes, state_at
 from n3lineage.model import NATIVE_CONTRACTS, ContractState
 from n3lineage.rpc import Rpc
@@ -43,6 +44,14 @@ class LiveTests(unittest.TestCase):
     def test_current_router_build_passes_check(self):
         live = ContractState.from_rpc(self.rpc.call("getcontractstate", [ROUTER]))
         self.assertTrue(check_update(live, live).ok)
+
+    def test_router_v11_changed_only_the_swap_methods(self):
+        old, new = state_at(self.rpc, ROUTER, 2642827), state_at(self.rpc, ROUTER, 2642845)
+        self.assertEqual([c.message for c in diff_code(old, new)], [
+            "code changed in 4 of 21 kept methods: swapTokenInForTokenOut/4, swapTokenInForTokenOut/5, "
+            "swapTokenOutForTokenIn/4, swapTokenOutForTokenIn/5"])
+        live = ContractState.from_rpc(self.rpc.call("getcontractstate", [ROUTER]))
+        self.assertEqual(diff_code(new, live), [])  # RPC JSON and decoded stack agree on code and tokens
 
 
 if __name__ == "__main__":

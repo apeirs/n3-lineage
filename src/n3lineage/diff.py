@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from .code import CodeError, changed_methods
 from .model import CONTRACT_MANAGEMENT, NATIVE_CONTRACTS, ContractState, hex_to_hash, script_bytes, script_sha256
 
 SEVERITY_ORDER = {"breaking": 0, "risk": 1, "info": 2}
@@ -210,8 +211,32 @@ def diff_nefs(old: dict[str, Any], new: dict[str, Any]) -> list[Change]:
     return ch
 
 
+def _entry_points(st: ContractState) -> list[tuple[str, int, int]]:
+    return [(m["name"], len(m.get("parameters", [])), m.get("offset", 0)) for m in st.manifest["abi"]["methods"]]
+
+
+def diff_code(old: ContractState, new: ContractState) -> list[Change]:
+    """Which methods kept by both versions run different code (see code.py)."""
+    if not old.nef or not new.nef or "script" not in old.nef or "script" not in new.nef:
+        return []
+    if new.hash in NATIVE_CONTRACTS:  # native scripts are stubs; their code lives in the node
+        return []
+    same_script = old.nef["script"] == new.nef["script"] and old.nef.get("tokens") == new.nef.get("tokens")
+    if same_script and _entry_points(old) == _entry_points(new):
+        return []
+    try:
+        changed, kept = changed_methods(old.nef, old.manifest, new.nef, new.manifest)
+    except CodeError as exc:
+        return [Change("info", "code", f"per-method code comparison skipped: {exc}")]
+    if not kept:
+        return []
+    if not changed:
+        return [Change("info", "code", f"same code in all {kept} kept methods")]
+    return [Change("info", "code", f"code changed in {len(changed)} of {kept} kept methods: {', '.join(changed)}")]
+
+
 def diff_states(old: ContractState, new: ContractState) -> list[Change]:
-    changes = diff_manifests(old.manifest, new.manifest) + diff_nefs(old.nef, new.nef)
+    changes = diff_manifests(old.manifest, new.manifest) + diff_nefs(old.nef, new.nef) + diff_code(old, new)
     return sorted(changes, key=lambda c: SEVERITY_ORDER[c.severity])
 
 

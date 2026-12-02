@@ -88,8 +88,14 @@ def cmd_history(ctx: Ctx) -> int:
     hist = _history(ctx, a.contract, with_states=not a.no_diff)
     rows = []
     prev: ContractState | None = None
+    seen: dict[str, int] = {}  # script sha256 -> first version that had it
     for v in hist.versions:
         changes = diff_states(prev, v.state) if prev and v.state and not a.no_diff else []
+        if v.state is not None and v.state.nef.get("script"):
+            sha = script_sha256(v.state.nef)
+            if prev and sha in seen and sha != script_sha256(prev.nef) and not a.no_diff:
+                changes.append(Change("info", "nef", f"same script as v{seen[sha]}: back to earlier code"))
+            seen.setdefault(sha, v.counter)
         rows.append((v, changes))
         prev = v.state or prev
     if a.json:

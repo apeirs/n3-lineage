@@ -33,6 +33,7 @@ jobs:
           n3-lineage history 0xf970f4ccecd765b63732b821775dc38c25d74f23 --until 14829383 -q \
             --replay tests/fixtures/router-history.json > history.txt
           grep -q "11 update(s) since deploy at block 596,838" history.txt
+          grep -q "code changed in 4 of 21 kept methods: swapTokenInForTokenOut/4" history.txt
 
   live:
     name: live tests (public mainnet RPC)

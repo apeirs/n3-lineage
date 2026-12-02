@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from helpers import build, load_json
+from helpers import build
 from n3lineage.diff import diff_manifests, diff_nefs, diff_states, summarize, upgrade_path
 from n3lineage.model import CONTRACT_MANAGEMENT, ContractState
 

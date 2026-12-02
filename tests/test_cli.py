@@ -4,7 +4,7 @@ import json
 import os
 import unittest
 
-from helpers import FIX, POLICY, ROUTER, TIP, build
+from helpers import FIX, ORBIT, POLICY, ROUTER, TIP, build
 from n3lineage.cli import main
 
 
@@ -27,6 +27,27 @@ class CliTests(unittest.TestCase):
         self.assertIn("v4    update   block   1,492,580  2022-05-04 13:55Z  tx 0xa4fe7574..cf4f", out)
         self.assertIn("breaking  methods       signature update(ByteArray nefFile, String manifest, Any data)", out)
         self.assertIn("(no manifest or code change)", out)  # v10 re-sent the same code
+        # v11 (-5 bytes, same ABI): only the swap paths changed (a reworked "Invalid Path" check)
+        v11 = out[out.index("v11   update"):]
+        self.assertIn("code changed in 4 of 21 kept methods: swapTokenInForTokenOut/4, swapTokenInForTokenOut/5, "
+                      "swapTokenOutForTokenIn/4, swapTokenOutForTokenIn/5", v11)
+
+    def test_history_names_changed_methods_and_rollbacks(self):
+        # orbit (NeoGo): short-lived versions that added a storage-reset method, then went back to the old code
+        code, out, _ = run("history", ORBIT, "--until", "13500000", "-q", "--replay", fx("orbit-history.json"))
+        self.assertEqual(code, 0)
+        self.assertIn("11 update(s) since deploy at block 9,113,089 (2026-03-30)", out)
+        ver = {b.split()[0]: b for b in out.split("\nv")[1:]}
+        self.assertIn("same script as v1: back to earlier code", ver["3"])
+        self.assertIn("same script as v8: back to earlier code", ver["10"])
+        self.assertIn("same code in all 42 kept methods", ver["4"])  # added removeStorage, nothing else
+        self.assertIn("code changed in 1 of 41 kept methods: addProject/5", ver["9"])
+        self.assertNotIn("back to earlier code", ver["8"])
+
+    def test_history_native_has_no_code_line(self):
+        code, out, _ = run("history", POLICY, "--until", str(TIP), "-q", "--replay", fx("policy-history.json"))
+        self.assertEqual(code, 0)
+        self.assertNotIn(" code ", out)  # native scripts are stubs; their code is in the node
 
     def test_history_json(self):
         code, out, _ = run("history", POLICY, "--until", str(TIP), "--json", "--replay", fx("policy-history.json"))
@@ -43,7 +64,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("FlamingoSwapRouter v4 @1,492,580  ->  FlamingoSwapRouter v5 @1,495,220", out)
         self.assertIn("removed startUpdate(Integer blockHeight) -> Boolean", out)
-        self.assertIn("3 breaking, 0 risk, 3 info", out)
+        self.assertIn("3 breaking, 0 risk, 4 info", out)
         code, out, _ = run("diff", build("v3", "manifest.json"), build("v11", "manifest.json"), "--strict")
         self.assertEqual(code, 1)
         self.assertIn("4 breaking, 1 risk", out)
@@ -56,7 +77,7 @@ class CliTests(unittest.TestCase):
     def test_check(self):
         code, out, _ = run("check", ROUTER, build("v3", "manifest.json"), "--replay", fx("router-check.json"))
         self.assertEqual(code, 0)
-        self.assertIn("passes the on-chain checks; 6 breaking, 1 risk, 6 info change(s)", out)
+        self.assertIn("passes the on-chain checks; 6 breaking, 1 risk, 7 info change(s)", out)
         code, _, _ = run("check", ROUTER, build("v3", "manifest.json"), "--strict", "--replay",
                          fx("router-check.json"))
         self.assertEqual(code, 1)

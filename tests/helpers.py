@@ -16,6 +16,7 @@ BUILDS = os.path.join(FIX, "builds")
 ROUTER = "0xf970f4ccecd765b63732b821775dc38c25d74f23"  # FlamingoSwapRouter, mainnet
 POLICY = "0xcc5e4edd9f5f8dba8bb65734541df7a1c081c67b"  # PolicyContract (native)
 FLM = "0xf0151f528127558851b39c2cd8aa47da7418ab28"
+ORBIT = "0xa5148c1a919dde8f79787effdab928a069bf1b89"  # orbit (NeoGo-compiled), 11 updates incl. 4 rollbacks
 TIP = 14829383  # block the fixtures were recorded at
 
 

@@ -53,6 +53,7 @@ v1    update   block     661,945  2021-11-30 03:23Z  tx 0xd2b63042..17a7  by NdD
 v4    update   block   1,492,580  2022-05-04 13:55Z  tx 0xa4fe7574..cf4f  by NdDvLrbtqeCVQkaLstAwh3md8SYYwqWRaE
       breaking  methods       signature update(ByteArray nefFile, String manifest, Any data) -> Void  =>  update(ByteArray nefFile, String manifest) -> Void
       info      nef           script changed: 2567 -> 2631 bytes (+64), sha256 c88bfd035ce7.. -> dafff59f5855..
+      info      code          code changed in 4 of 18 kept methods: addLiquidity/8, removeLiquidity/7, swapTokenInForTokenOut/5, swapTokenOutForTokenIn/5
 v5    update   block   1,495,220  2022-05-05 02:10Z  tx 0xf237b339..14eb  by NdDvLrbtqeCVQkaLstAwh3md8SYYwqWRaE
       breaking  methods       removed addAmount(Hash160 address) -> Boolean
       breaking  methods       removed removeAmount(Hash160 address) -> Boolean
@@ -60,6 +61,7 @@ v5    update   block   1,495,220  2022-05-05 02:10Z  tx 0xf237b339..14eb  by NdD
       info      methods       added onNEP17Payment(Hash160 sender, Integer amountIn, Any data) -> Void
       info      nef           script changed: 2631 -> 2335 bytes (-296), sha256 dafff59f5855.. -> 778a43914115..
       info      nef           dropped method token LedgerContract.currentIndex/0
+      info      code          code changed in 6 of 16 kept methods: _initialize/0, addLiquidity/8, removeLiquidity/7, swapTokenInForTokenOut/5, swapTokenOutForTokenIn/5, update/2
 ...
 v7    update   block   2,064,598  2022-08-22 10:13Z  tx 0x93aa2fb5..73d1  by NdDvLrbtqeCVQkaLstAwh3md8SYYwqWRaE
       breaking  methods       removed addAmount(Hash160 address) -> Boolean
@@ -74,11 +76,36 @@ v7    update   block   2,064,598  2022-08-22 10:13Z  tx 0x93aa2fb5..73d1  by NdD
       info      nef           compiler 'Neo.Compiler.CSharp 3.1.0' -> 'Neo.Compiler.CSharp 3.3.0'
       info      nef           script changed: 2644 -> 4415 bytes (+1771), sha256 f623e011f671.. -> a9434ab27388..
       info      nef           dropped method token LedgerContract.currentIndex/0
+      info      code          code changed in 14 of 16 kept methods: _initialize/0, addLiquidity/8, getAmountIn/3, getAmountOut/3, getAmountsIn/2, getAmountsOut/2, getExchangePairWithAssert/2, getReserves/2, quote/3, removeLiquidity/7, setAdmin/1, swapTokenInForTokenOut/5, swapTokenOutForTokenIn/5, update/2
 ...
 v10   update   block   2,642,827  2022-12-14 06:43Z  tx 0xceb45d36..42ec  by NdDvLrbtqeCVQkaLstAwh3md8SYYwqWRaE
       (no manifest or code change)
 v11   update   block   2,642,845  2022-12-14 06:47Z  tx 0xbda85061..b1fe  by NdDvLrbtqeCVQkaLstAwh3md8SYYwqWRaE
       info      nef           script changed: 4420 -> 4415 bytes (-5), sha256 3ae6d7b55581.. -> bbaf8ef20a79..
+      info      code          code changed in 4 of 21 kept methods: swapTokenInForTokenOut/4, swapTokenInForTokenOut/5, swapTokenOutForTokenIn/4, swapTokenOutForTokenIn/5
+```
+
+The `code` line names the methods whose code changed, even when the ABI did not. v11 above changed 5 bytes and no
+signature; the line shows it was the four swap overloads (a reworked "Invalid Path" check) and nothing else. A
+build that only adds a method or moves code around says `same code in all N kept methods`, and a version that
+re-deploys an earlier script says so. From a NeoGo contract, `orbit` (0xa5148c1a919dde8f79787effdab928a069bf1b89),
+where a storage-reset method was deployed for two minutes and then taken out again:
+
+```
+v8    update   block  13,415,551  2026-09-21 13:52Z  tx 0x098d2764..61a9  by NQFS975PXcnjmZP7xt6wDREhLdgyJvDhkG
+      info      methods       added resetStorage() -> Integer
+      info      events        added event StorageReset(Integer deletedKeys)
+      info      nef           script changed: 11438 -> 11669 bytes (+231), sha256 401fb083d822.. -> c086cbb181ea..
+      info      code          same code in all 42 kept methods
+v9    update   block  13,415,579  2026-09-21 13:54Z  tx 0x0d950256..d8de  by NQFS975PXcnjmZP7xt6wDREhLdgyJvDhkG
+      breaking  methods       removed refundContract(Hash160 to) -> Boolean
+      breaking  methods       removed resetStorage() -> Integer
+...
+      info      code          code changed in 1 of 41 kept methods: addProject/5
+v10   update   block  13,472,537  2026-09-23 15:22Z  tx 0x33bda9cd..6440  by NQFS975PXcnjmZP7xt6wDREhLdgyJvDhkG
+...
+      info      code          code changed in 1 of 41 kept methods: addProject/5
+      info      nef           same script as v8: back to earlier code
 ```
 
 That run took 22 seconds and 56 HTTP round trips against `mainnet1-5.neo.coz.io`. Add `--json` for machine
@@ -158,8 +185,9 @@ update check: FlamingoSwapRouter 0xf970f4ccecd765b63732b821775dc38c25d74f23 v11 
     info      nef           compiler 'Neo.Compiler.CSharp 3.3.0' -> 'Neo.Compiler.CSharp 3.1.0'
     info      nef           script changed: 4415 -> 2567 bytes (-1848), sha256 bbaf8ef20a79.. -> c88bfd035ce7..
     info      nef           dropped method token ContractManagement.getContract/1
+    info      code          code changed in 13 of 15 kept methods: _initialize/0, addLiquidity/8, getAmountIn/3, getAmountOut/3, getAmountsIn/2, getAmountsOut/2, getExchangePairWithAssert/2, getReserves/2, quote/3, removeLiquidity/7, setAdmin/1, swapTokenInForTokenOut/5, swapTokenOutForTokenIn/5
 
-passes the on-chain checks; 6 breaking, 1 risk, 6 info change(s)
+passes the on-chain checks; 6 breaking, 1 risk, 7 info change(s)
 ```
 
 Errors are things `ContractManagement.update` would reject or that make the update impossible: a name change, a
@@ -192,7 +220,7 @@ it lands instead of when a call starts to FAULT.
 |------------|---------------------------------------------------------------------------------------------|
 | `breaking` | existing callers, indexers or wallets can stop working: removed or re-typed methods and events, a method that lost `safe` (read-only callers FAULT), a dropped standard |
 | `risk`     | the contract gained power or lost a safety property: new call permissions, wider `trusts`, new external calls (method tokens), group changes, gaining or losing the path to `update` |
-| `info`     | everything else: added methods and events, compiler and script changes, `extra` fields   |
+| `info`     | everything else: added methods and events, compiler and script changes, which methods' code changed, `extra` fields |
 
 "Upgrade path" is read from the NEF: `token` means a `CALLT` method token for `ContractManagement.update` (what
 the C# and NeoGo compilers emit), `dynamic` means the script embeds the ContractManagement hash and the string
@@ -210,6 +238,11 @@ the C# and NeoGo compilers emit), `dynamic` means the script embeds the Contract
    own log (OnPersist) and labelled with the hardfork from `getversion`.
 4. The full `ContractState` (NEF and manifest) is read at each of those heights and decoded from the VM stack, and
    consecutive versions are diffed.
+5. Per-method code: for each ABI method, the code reachable from its entry point (fall-through, jumps, `CALL`s
+   into helpers, `PUSHA` pointers, `TRY` handlers) is fingerprinted with every jump target replaced by its
+   position in that walk and every `CALLT` replaced by the method token it names. Same fingerprint = the method
+   and everything it calls is the same instruction sequence, wherever the compiler put it in the script. So a
+   build that only added a method, or moved code around, reports `same code in all N kept methods`.
 
 [TUTORIAL.md](TUTORIAL.md) walks through the same technique with `curl` and a few lines of Python.
 
@@ -235,13 +268,17 @@ Exit codes: `0` ok, `1` findings (`check` errors, `--strict`), `2` usage or RPC 
   instead.
 - A contract that was deployed and destroyed between two probes, or destroyed and redeployed (which changes the
   hash anyway), cannot be seen by counter bisection. Destroyed contracts have no `getcontractstate` to start from.
-- The diff reads manifests and NEF metadata. It does not decompile or compare the bytecode itself beyond size and
-  hash.
+- The code comparison is per ABI method, not per instruction: it tells you that `transfer` runs different code,
+  not which line. A change in a shared helper shows up in every method that calls it. Code that runs before every
+  method (`_initialize`, static fields) shows up as `_initialize/0`, not in the methods that read those fields.
+  A function pointer that the method loads from somewhere else (say, a static field set in `_initialize`) is
+  not followed; one it pushes itself with `PUSHA` is. Native
+  contracts are skipped: their scripts are stubs and their code lives in the node.
 
 ## Development
 
 ```
-PYTHONPATH=src:tests python -m unittest discover -s tests -t .           # offline, about 0.1 s
+PYTHONPATH=src:tests python -m unittest discover -s tests -t .           # offline, under a second
 N3_LIVE=1 PYTHONPATH=src:tests python -m unittest tests.test_live        # against public mainnet
 ```
 
