@@ -103,5 +103,36 @@ class CliTests(unittest.TestCase):
         self.assertIn("Unknown contract", err)
 
 
+class ReadmeOutput(unittest.TestCase):
+    """The README's output blocks, replayed from the fixtures: every line it shows must still be printed."""
+
+    def block(self, command):
+        with open(os.path.join(os.path.dirname(FIX), "..", "README.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        start = text.index("$ " + command + "\n") + len(command) + 3
+        lines = text[start : text.index("```", start)].splitlines()
+        # "..." elides versions; the header's "read at block" and the check's build path depend on the run
+        return [ln for ln in lines if ln.strip() not in ("", "...") and "read at block" not in ln
+                and not ln.startswith("update check:")]
+
+    def assert_shown(self, command, *argv):
+        _code, out, _ = run(*argv)
+        for line in self.block(command):
+            self.assertIn(line, out.splitlines(), f"README line not in the output of: {command}")
+
+    def test_history(self):
+        self.assert_shown(f"n3-lineage history {ROUTER}",
+                          "history", ROUTER, "--until", str(TIP), "-q", "--replay", fx("router-history.json"))
+
+    def test_diff(self):
+        self.assert_shown(f"n3-lineage diff {ROUTER}@v4 {ROUTER}@v5 -q",
+                          "diff", f"{ROUTER}@v4", f"{ROUTER}@v5", "--until", str(TIP), "-q",
+                          "--replay", fx("router-history.json"))
+
+    def test_check(self):
+        self.assert_shown(f"n3-lineage check {ROUTER} build/FlamingoSwapRouter.manifest.json",
+                          "check", ROUTER, build("v3", "manifest.json"), "--replay", fx("router-check.json"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -108,7 +108,7 @@ v10   update   block  13,472,537  2026-09-23 15:22Z  tx 0x33bda9cd..6440  by NQF
       info      nef           same script as v8: back to earlier code
 ```
 
-That run took 22 seconds and 56 HTTP round trips against `mainnet1-5.neo.coz.io`. Add `--json` for machine
+The router's `history` takes 56 HTTP round trips against `mainnet1-5.neo.coz.io`, 22 to 35 seconds depending on node load (orbit: about a minute). Add `--json` for machine
 output (`--json --full` adds every manifest and NEF header), `-v` to print the build line for every version.
 
 Native contracts work too (they change at hardforks, in the block's OnPersist step, not in a transaction):
@@ -156,8 +156,9 @@ FlamingoSwapRouter v4 @1,492,580  ->  FlamingoSwapRouter v5 @1,495,220
   info      methods       added onNEP17Payment(Hash160 sender, Integer amountIn, Any data) -> Void
   info      nef           script changed: 2631 -> 2335 bytes (-296), sha256 dafff59f5855.. -> 778a43914115..
   info      nef           dropped method token LedgerContract.currentIndex/0
+  info      code          code changed in 6 of 16 kept methods: _initialize/0, addLiquidity/8, removeLiquidity/7, swapTokenInForTokenOut/5, swapTokenOutForTokenIn/5, update/2
 
-3 breaking, 0 risk, 3 info
+3 breaking, 0 risk, 4 info
 ```
 
 `n3-lineage diff <contract>` alone compares the last update with the one before it. `--strict` exits 1 when
