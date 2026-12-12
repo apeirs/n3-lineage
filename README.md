@@ -26,7 +26,7 @@ methods, events, permissions and code can all change. Today the chain only tells
 So if you integrate with someone else's contract, you cannot easily see when its interface changed under you. And
 if you maintain one, nothing warns you before you push an update that drops a method your users call.
 
-`n3-lineage` answers four questions:
+`n3-lineage` answers five questions:
 
 | command   | question                                                                 |
 |-----------|--------------------------------------------------------------------------|
@@ -34,6 +34,7 @@ if you maintain one, nothing warns you before you push an update that drops a me
 | `diff`    | What is different between two versions (on chain or local build files)?  |
 | `check`   | Will `update` accept my new build, and what will it break for existing callers? |
 | `status`  | Is the contract still the version I audited or integrated? (for CI / cron) |
+| `probe`   | A read value (say `totalSupply`) changed: in which block, by which transaction, and was it an update? |
 
 ## Output (real, mainnet, 2026-11-12)
 
@@ -215,6 +216,32 @@ $ echo $?
 Put that in a cron job or a scheduled CI workflow next to your dApp, and you hear about an upstream update the day
 it lands instead of when a call starts to FAULT.
 
+### `probe`: when did a value change, and was it an upgrade?
+
+[neo-project/neo#4749](https://github.com/neo-project/neo/issues/4749) asked "The supply of FLM has increased
+10,000-fold abruptly. What caused this?" and was closed as not a node question. `probe` bisects any no-argument
+read method (default `totalSupply`) over history with the same batched `invokescripthistoric` technique, then
+reads that block's application logs:
+
+```
+$ n3-lineage probe 0xf0151f528127558851b39c2cd8aa47da7418ab28 --from 12782000 --until 12783000
+FLM  0xf0151f528127558851b39c2cd8aa47da7418ab28  totalSupply() between blocks 12,782,000 and 12,783,000 (mainnet)
+1 change(s); 57,470,878,533,054,587 -> 3,549,189,268,605,295,808,159  (decimals 8)
+contract updates in this range: none
+
+block  12,782,705  2026-08-29 16:47Z  57,470,878,533,054,587 -> 3,549,189,268,605,295,808,159  (+3,549,131,797,726,762,753,572)
+      tx 0x5e310782..2030  by NWuHQdxabXPdC6vVwJhxjYELDQPqc1d4TG
+        Transfer(NKuyBkoGdZZSLyPbJEetheRhMjeznFZszf, NWuHQdxabXPdC6vVwJhxjYELDQPqc1d4TG, 3,549,131,797,726,762,753,572)
+      no deploy/update/destroy of the contract in this block
+```
+
+So FLM's supply went from 574,708,785.33 to 35,491,892,686,052.96 tokens (8 decimals, x61,756) in one transfer in
+block 12,782,705, and the contract had not been updated (its last update, v2, was in March 2025; `history` shows
+it). Over the whole chain, with no `--from`, `probe` gives up above `--limit` (40) changes and prints a coarse
+series instead, so you can narrow the range; `--json` has the same data. It works for any contract with a
+no-argument method that returns a value (`totalSupply`, `owner`, `getVersion`, ...), on a NeoGo node with
+historic calls. Method and range are your input; it reports what the logs show and does not judge intent.
+
 ## Severity
 
 | severity   | meaning                                                                                     |
@@ -255,6 +282,7 @@ the C# and NeoGo compilers emit), `dynamic` means the script embeds the Contract
 --until HEIGHT                  read history up to this block instead of the tip
 --json                          machine-readable output
 -q / -v                         no progress on stderr / more detail
+--from HEIGHT, --limit N        probe only: first block, and how many changes before it shows samples instead
 ```
 
 Exit codes: `0` ok, `1` findings (`check` errors, `--strict`), `2` usage or RPC error, `3` `status` changed.

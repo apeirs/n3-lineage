@@ -6,7 +6,7 @@ import unittest
 from helpers import FLM, POLICY, ROUTER
 from n3lineage.check import check_update
 from n3lineage.diff import diff_code
-from n3lineage.lineage import counters_at, find_changes, state_at
+from n3lineage.lineage import counters_at, explain_block, find_changes, probe_at, state_at
 from n3lineage.model import NATIVE_CONTRACTS, ContractState
 from n3lineage.rpc import Rpc
 
@@ -52,6 +52,15 @@ class LiveTests(unittest.TestCase):
             "swapTokenOutForTokenIn/4, swapTokenOutForTokenIn/5"])
         live = ContractState.from_rpc(self.rpc.call("getcontractstate", [ROUTER]))
         self.assertEqual(diff_code(new, live), [])  # RPC JSON and decoded stack agree on code and tokens
+
+
+    def test_flm_supply_jump_is_pinned_to_one_block(self):
+        rd = lambda r, c, hs: probe_at(r, c, "totalSupply", hs)  # noqa: E731
+        ch = find_changes(self.rpc, FLM, 12782000, 12783000, read=rd)
+        self.assertEqual(ch, [(12782705, 57470878533054587, 3549189268605295808159)])
+        txs = explain_block(self.rpc, FLM, 12782705)["txs"]
+        self.assertEqual(txs[0]["txid"], "0x5e310782aac17676a80572e073ba0d70a7d533caff60b38a4e23740ddec22030")
+        self.assertEqual(txs[0]["lifecycle"], [])
 
 
 if __name__ == "__main__":

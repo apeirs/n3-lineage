@@ -336,3 +336,32 @@ def invoke_script_get_contract(contract: str, counter_only: bool = False) -> str
         # DUP ISNULL JMPIF +4 -> RET ; else PUSH1 PICKITEM ; RET
         s += bytes([0x4A, 0xD8, 0x24, 0x04, 0x11, 0xCE, 0x40])
     return base64.b64encode(bytes(s)).decode()
+
+
+def invoke_script_call(contract: str, method: str) -> str:
+    """Base64 NeoVM script calling `contract.method()` with no arguments (CallFlags.All)."""
+    name = method.encode()
+    if not 0 < len(name) < 256:
+        raise ValueError("bad method name")
+    s = bytearray()
+    s += b"\x10\xc0"  # PUSH0, PACK -> []
+    s += b"\x1f"  # PUSH15 = CallFlags.All
+    s += b"\x0c" + bytes([len(name)]) + name
+    s += b"\x0c\x14" + hex_to_hash(contract)
+    s += b"\x41" + bytes.fromhex("627d5b52")  # SYSCALL System.Contract.Call
+    return base64.b64encode(bytes(s)).decode()
+
+
+_B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def address_of(le: bytes) -> str:
+    """Little-endian script hash bytes -> N3 address (version byte 0x35)."""
+    raw = b"\x35" + le
+    raw += hashlib.sha256(hashlib.sha256(raw).digest()).digest()[:4]
+    n = int.from_bytes(raw, "big")
+    out = ""
+    while n:
+        n, r = divmod(n, 58)
+        out = _B58[r] + out
+    return "1" * (len(raw) - len(raw.lstrip(b"\0"))) + out

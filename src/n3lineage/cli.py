@@ -1,4 +1,4 @@
-"""Command line interface: n3-lineage history | diff | check | status."""
+"""Command line interface: n3-lineage history | diff | check | status | probe."""
 
 from __future__ import annotations
 
@@ -12,7 +12,8 @@ from typing import Any
 from . import __version__
 from .check import check_update
 from .diff import Change, diff_states, summarize, upgrade_path
-from .lineage import History, build_history, counters_at, find_changes, resolve, state_at, stderr_progress
+from .lineage import (History, TooManyChanges, build_history, counters_at, explain_block, find_changes, probe_at,
+                      resolve, state_at, stderr_progress)
 from .model import NATIVE_CONTRACTS, ContractState, script_sha256
 
 
@@ -139,6 +140,72 @@ def cmd_history(ctx: Ctx) -> int:
     if a.verbose:
         print(f"\n{hist.rpc_calls} RPC round trips", file=sys.stderr)
     return EXIT_OK
+
+
+def _fmt(v: Any) -> str:
+    if isinstance(v, bool) or v is None:
+        return str(v)
+    if isinstance(v, int):
+        return f"{v:,}"
+    if isinstance(v, bytes):
+        return v.decode() if v.isascii() and v.isprintable() else v.hex()
+    return str(v)
+
+
+def cmd_probe(ctx: Ctx) -> int:
+    """Pin every block where a no-argument read method (default totalSupply) changed its answer."""
+    a = ctx.args
+    rpc = ctx.rpc()
+    contract = resolve(rpc, a.contract)
+    name = rpc.call("getcontractstate", [contract])["manifest"]["name"]
+    tip = a.until if a.until is not None else rpc.call("getblockcount") - 1
+    lo = a.start
+    read = lambda r, c, hs: probe_at(r, c, a.method, hs)  # noqa: E731
+    ends = read(rpc, contract, sorted({lo, tip}))
+    dec = probe_at(rpc, contract, "decimals", [tip])[tip] if a.method == "totalSupply" else None
+    try:
+        changes = find_changes(rpc, contract, lo, tip, _progress(ctx.args), read=read, limit=a.limit)
+    except TooManyChanges:
+        step = max((tip - lo) // 12, 1)
+        hs = sorted({*range(lo, tip, step), tip})
+        print(f"{name}.{a.method}() changes in more than {a.limit} blocks between {lo:,} and {tip:,}; "
+              f"sampled every {step:,} blocks, narrow with --from/--until:", file=sys.stderr)
+        for h, v in read(rpc, contract, hs).items():
+            print(f"  block {h:>11,}  {_fmt(v)}")
+        return EXIT_ERROR
+    updates = find_changes(rpc, contract, lo, tip, _progress(ctx.args))
+    rows = []
+    for h, before, after in changes:
+        info = explain_block(rpc, contract, h)
+        rows.append({"block": h, "time_ms": info["time_ms"], "before": before, "after": after, "txs": info["txs"],
+                     "lifecycle": sorted({e for t in info["txs"] for e in t["lifecycle"]} | set(info["persist"]))})
+    if a.json:
+        print(json.dumps({"contract": contract, "name": name, "method": a.method, "from": lo, "until": tip,
+                          "decimals": dec, "start": ends[lo], "end": ends[tip], "updates": [
+                              {"block": h, "before": b, "after": c} for h, b, c in updates],
+                          "changes": [{**r, "before": _jsonable(r["before"]), "after": _jsonable(r["after"])}
+                                      for r in rows]}, indent=2, default=str))
+        return EXIT_OK
+    print(f"{name}  {contract}  {a.method}() between blocks {lo:,} and {tip:,} ({a.network})")
+    print(f"{len(rows)} change(s); {_fmt(ends[lo])} -> {_fmt(ends[tip])}"
+          + (f"  (decimals {dec})" if isinstance(dec, int) else ""))
+    print("contract updates in this range: " + (", ".join(f"v{c} at block {h:,}" for h, _b, c in updates) or "none")
+          + "\n")
+    for r in rows:
+        b, c = r["before"], r["after"]
+        delta = f"  ({c - b:+,})" if isinstance(b, int) and isinstance(c, int) else ""
+        print(f"block {r['block']:>11,}  {_when(r['time_ms'])}  {_fmt(b)} -> {_fmt(c)}{delta}")
+        for t in r["txs"]:
+            print(f"      tx {_short(t['txid'])}  by {t['sender']}")
+            for e in t["events"]:
+                print(f"        {e}")
+        print("      " + (f"contract lifecycle event in this block: {', '.join(r['lifecycle'])}" if r["lifecycle"]
+                          else "no deploy/update/destroy of the contract in this block"))
+    return EXIT_OK
+
+
+def _jsonable(v: Any) -> Any:
+    return v.hex() if isinstance(v, bytes) else v
 
 
 def _parse_spec(ctx: Ctx, spec: str) -> ContractState:
@@ -307,6 +374,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--expect", type=int, metavar="N", help="exit 3 unless every contract's updatecounter == N")
     s.add_argument("--expect-sha", metavar="HEX", help="exit 3 unless the script sha256 starts with HEX")
     s.set_defaults(func=cmd_status)
+
+    pr = sub.add_parser("probe", parents=[common],
+                        help="pin the blocks where a read method (default totalSupply) changed, and what caused each")
+    pr.add_argument("contract")
+    pr.add_argument("method", nargs="?", default="totalSupply", help="no-argument method (default: totalSupply)")
+    pr.add_argument("--from", dest="start", type=int, default=0, metavar="HEIGHT", help="first block (default: 0)")
+    pr.add_argument("--limit", type=int, default=40, help="give up (and show samples) above this many changes")
+    pr.set_defaults(func=cmd_probe)
     return p
 
 

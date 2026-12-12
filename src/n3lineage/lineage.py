@@ -20,6 +20,8 @@ from .model import (
     ContractState,
     decode_stack,
     hash_to_hex,
+    address_of,
+    invoke_script_call,
     invoke_script_get_contract,
     normalize_hash,
 )
@@ -113,24 +115,44 @@ def states_at(rpc: Any, contract: str, heights: list[int]) -> dict[int, Contract
 _UNKNOWN = object()
 
 
-def _safe_counters(rpc: Any, contract: str, heights: list[int]) -> dict[int, Any]:
+def probe_at(rpc: Any, contract: str, method: str, heights: list[int]) -> dict[int, Any]:
+    """Result of `contract.method()` (no arguments) after each height.
+
+    A call that FAULTs (contract not deployed yet, method missing) reads as None.
+    """
+    script = invoke_script_call(contract, method)
+    res = rpc.batch([("invokescripthistoric", [h, script]) for h in heights])
+    out: dict[int, Any] = {}
+    for h, r in zip(heights, res):
+        if isinstance(r, RpcError):
+            raise r
+        out[h] = decode_stack(r["stack"][0]) if r.get("state") == "HALT" and r.get("stack") else None
+    return out
+
+
+def _safe_counters(rpc: Any, contract: str, heights: list[int], read: Callable = None) -> dict[int, Any]:
     """Like counters_at, but a height the node cannot answer maps to _UNKNOWN instead of failing.
 
     (Seen on NeoGo 0.123: a historic call at mainnet block 7,299,999, the block
     before the Echidna hardfork, answers 502 for every contract.)
     """
+    read = read or counters_at
     if not heights:
         return {}
     try:
-        return dict(counters_at(rpc, contract, heights))
+        return dict(read(rpc, contract, heights))
     except RpcError:
         out: dict[int, Any] = {}
         for h in heights:
             try:
-                out.update(counters_at(rpc, contract, [h]))
+                out.update(read(rpc, contract, [h]))
             except RpcError:
                 out[h] = _UNKNOWN
         return out
+
+
+class TooManyChanges(RpcError):
+    """A probed value changes too often to pin every change down."""
 
 
 def find_changes(
@@ -140,15 +162,19 @@ def find_changes(
     hi: int,
     progress: Progress = _quiet,
     pinpoint: Callable[[int, int], int] | None = None,
-) -> list[tuple[int, int | None, int | None]]:
+    read: Callable | None = None,
+    limit: int | None = None,
+) -> list[tuple[int, Any, Any]]:
     """Every height h in (lo, hi] where the counter differs from h-1, as (h, before, after).
 
     Batched bisection: each round queries the midpoints of all open intervals
     in one JSON-RPC batch, so the round count is ~log2(hi - lo). If the node
     cannot answer for any height inside an interval, `pinpoint(a, b)` decides
-    which block in (a, b] holds the change (default: b).
+    which block in (a, b] holds the change (default: b). `read(rpc, contract,
+    heights)` replaces the updatecounter reader (see `probe_at`); `limit` raises
+    TooManyChanges when more intervals than that are open at once.
     """
-    c = _safe_counters(rpc, contract, sorted({lo, hi}))
+    c = _safe_counters(rpc, contract, sorted({lo, hi}), read)
     if c[lo] is _UNKNOWN or c[hi] is _UNKNOWN:
         raise RpcError(f"node cannot answer historic calls at {lo} or {hi}")
     work = [(lo, hi)] if c[lo] != c[hi] else []
@@ -172,7 +198,9 @@ def find_changes(
                 picks.append(m)
         if not open_:
             break
-        c.update(_safe_counters(rpc, contract, sorted({m for m in picks if m not in c})))
+        if limit is not None and len(open_) + len(changes) > limit:
+            raise TooManyChanges(f"the value changes in more than {limit} places")
+        c.update(_safe_counters(rpc, contract, sorted({m for m in picks if m not in c}), read))
         nxt = []
         for (a, b), m in zip(open_, picks):
             if c[m] is _UNKNOWN:
@@ -313,7 +341,54 @@ __all__ = [
     "find_changes",
     "hash_to_hex",
     "locate",
+    "explain_block",
+    "probe_at",
+    "TooManyChanges",
     "resolve",
     "state_at",
     "states_at",
 ]
+
+
+def explain_block(rpc: Any, contract: str, height: int) -> dict[str, Any]:
+    """What the contract did in block `height`: per transaction, its notifications and any lifecycle event."""
+    contract_le = bytes.fromhex(contract[2:])[::-1]
+    block = rpc.call("getblock", [height, 1])
+    txs = block.get("tx", [])
+    logs = rpc.batch([("getapplicationlog", [t["hash"]]) for t in txs]) if txs else []
+    out: dict[str, Any] = {"time_ms": block.get("time"), "txs": [], "persist": []}
+    for tx, log in zip(txs, logs):
+        if isinstance(log, RpcError):
+            continue
+        events = []
+        for ex in log.get("executions", []):
+            for n in ex.get("notifications", []):
+                if n.get("contract") == contract:
+                    events.append(_event_text(n))
+        life = [name for name, _t in _lifecycle_hits(log, contract_le)]
+        if events or life:
+            out["txs"].append({"txid": tx["hash"], "sender": tx.get("sender"), "events": events, "lifecycle": life})
+    try:
+        out["persist"] = [name for name, _t in _lifecycle_hits(rpc.call("getapplicationlog", [block["hash"]]), contract_le)]
+    except RpcError:
+        pass
+    return out
+
+
+def _event_text(n: dict[str, Any]) -> str:
+    def show(item: dict[str, Any]) -> str:
+        try:
+            v = decode_stack(item)
+        except ValueError:
+            return "?"
+        if v is None:
+            return "null"
+        if isinstance(v, bytes):
+            return address_of(v) if len(v) == 20 else (v.decode() if v.isascii() and v.isprintable() else v.hex())
+        return f"{v:,}" if isinstance(v, int) and not isinstance(v, bool) else str(v)
+
+    try:
+        args = ", ".join(show(i) for i in n["state"]["value"])
+    except (KeyError, TypeError):
+        args = "?"
+    return f"{n.get('eventname')}({args})"
