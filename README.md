@@ -1,6 +1,8 @@
 # n3-lineage
 
-Every deploy and update of a Neo N3 contract, with what each one changed, from public RPC only.
+Every deploy and update of a Neo N3 contract, with what each one changed, from public RPC only. History, on-chain
+diffs and `probe` need a NeoGo node (the default public COZ nodes are); see
+[Requirements and limitations](#requirements-and-limitations).
 
 ```
 pip install git+https://github.com/apeirs/n3-lineage
@@ -219,7 +221,7 @@ it lands instead of when a call starts to FAULT.
 ### `probe`: when did a value change, and was it an upgrade?
 
 [neo-project/neo#4749](https://github.com/neo-project/neo/issues/4749) asked "The supply of FLM has increased
-10,000-fold abruptly. What caused this?" and was closed as not a node question. `probe` bisects any no-argument
+10,000-fold abruptly. What caused this?" and was closed as not a node question. `probe` bisects a no-argument
 read method (default `totalSupply`) over history with the same batched `invokescripthistoric` technique, then
 reads that block's application logs:
 
@@ -238,9 +240,12 @@ block  12,782,705  2026-08-29 16:47Z  57,470,878,533,054,587 -> 3,549,189,268,60
 So FLM's supply went from 574,708,785.33 to 35,491,892,686,052.96 tokens (8 decimals, x61,756) in one transfer in
 block 12,782,705, and the contract had not been updated (its last update, v2, was in March 2025; `history` shows
 it). Over the whole chain, with no `--from`, `probe` gives up above `--limit` (40) changes and prints a coarse
-series instead, so you can narrow the range; `--json` has the same data. It works for any contract with a
+series instead, so you can narrow the range; `--json` has the same data. It takes any
 no-argument method that returns a value (`totalSupply`, `owner`, `getVersion`, ...), on a NeoGo node with
-historic calls. Method and range are your input; it reports what the logs show and does not judge intent.
+historic calls. Bisection splits only ranges whose two ends differ, so it pins every change of a value that never
+returns to an earlier one (the update counter, a supply that only grows). A value that changes and changes back
+inside a range with equal ends is not seen; when both ends of the whole range are equal, `probe` says so instead of
+reporting no change. Method and range are your input; it reports what the logs show and does not judge intent.
 
 ## Severity
 
@@ -278,7 +283,7 @@ the C# and NeoGo compilers emit), `dynamic` means the script embeds the Contract
 
 ```
 -n, --network mainnet|testnet   default mainnet (COZ public nodes, with failover)
---rpc URL                       use your own node(s); repeatable. Must be NeoGo with historic calls enabled
+--rpc URL                       use your own node(s); repeatable. history, on-chain diff and probe need NeoGo
 --until HEIGHT                  read history up to this block instead of the tip
 --json                          machine-readable output
 -q / -v                         no progress on stderr / more detail
@@ -287,11 +292,29 @@ the C# and NeoGo compilers emit), `dynamic` means the script embeds the Contract
 
 Exit codes: `0` ok, `1` findings (`check` errors, `--strict`), `2` usage or RPC error, `3` `status` changed.
 
+## Requirements and limitations
+
+Run on mainnet on 2026-12-12 against NeoGo 0.124.0 (`mainnet1.neo.coz.io`, `rpc10.n3.nspcc.ru`) and C# neo-cli
+3.10.2 (`seed1.neo.org:10332`), same contracts on both:
+
+| Command | RPC methods | NeoGo 0.124.0 | neo-cli 3.10.2 |
+|---|---|---|---|
+| `history` | `getcontractstate`, `getblockcount`, `invokescripthistoric`, `getblock`, `getapplicationlog`, `getversion` | works | exit 2: `this node has no invokescripthistoric, which only NeoGo serves …` (0.3.0 said `node cannot answer historic calls at 0 or …`) |
+| `diff C` (last two versions), `diff C@v4 C@v5` | as `history` | works | exit 2, same message |
+| `diff C build.manifest.json` (live against a build) | `getcontractstate` | works | works (FlamingoSwapRouter against its v11 build: `0 breaking, 0 risk, 0 info`) |
+| `diff a.manifest.json b.manifest.json` | none | works | works (offline) |
+| `check C build.manifest.json` | `getcontractstate` | works | works (router v3 build: `6 breaking, 1 risk, 7 info`, as on NeoGo) |
+| `status C --expect N` | `getcontractstate` | works | works (`v11`, exit 0) |
+| `probe C` | `invokescripthistoric`, `getblock`, `getapplicationlog` | works | exit 2, same message |
+
+`tests/fixtures/neocli-history.json` holds the recorded neo-cli answer, so the message stays under test.
+
 ## Limits
 
 - History needs a node that serves `invokescripthistoric`, a NeoGo extension that needs the node to keep old
   state (`KeepOnlyLatestState: false`, the default). The COZ public mainnet and testnet nodes do. C# neo-cli
-  nodes do not have this method; `status` and `check` work against any node.
+  nodes do not have this method; see the table below.
+- `probe` finds changes by bisection; see above for the change-and-change-back case it cannot see.
 - NeoGo 0.123 returns HTTP 502 for every historic call at mainnet block 7,299,999 (the block before the Echidna
   hardfork). The bisection routes around unanswerable heights and finds the block from the application logs
   instead.

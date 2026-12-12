@@ -153,7 +153,7 @@ def _fmt(v: Any) -> str:
 
 
 def cmd_probe(ctx: Ctx) -> int:
-    """Pin every block where a no-argument read method (default totalSupply) changed its answer."""
+    """Pin the blocks where a no-argument read method (default totalSupply) changed its answer, by bisection."""
     a = ctx.args
     rpc = ctx.rpc()
     contract = resolve(rpc, a.contract)
@@ -191,6 +191,9 @@ def cmd_probe(ctx: Ctx) -> int:
           + (f"  (decimals {dec})" if isinstance(dec, int) else ""))
     print("contract updates in this range: " + (", ".join(f"v{c} at block {h:,}" for h, _b, c in updates) or "none")
           + "\n")
+    if not rows:
+        print("no change found: the value is the same at both ends, and bisection does not look inside such a range "
+              "(a value that changed and changed back there is not seen)")
     for r in rows:
         b, c = r["before"], r["after"]
         delta = f"  ({c - b:+,})" if isinstance(b, int) and isinstance(c, int) else ""

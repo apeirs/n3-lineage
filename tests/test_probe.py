@@ -46,6 +46,21 @@ class ProbeTests(unittest.TestCase):
         with self.assertRaises(TooManyChanges):
             find_changes(CounterRpc(lambda h: h // 10), FLM, 0, 100_000, read=read, limit=20)
 
+    def test_bisection_misses_a_change_that_reverts(self):
+        # Documented limit: only intervals whose ends differ are split, so 5 -> 9 -> 5 inside (0, 100000] is not seen,
+        # and a reverted pair inside a changing interval is not either.
+        read = lambda r, c, hs: probe_at(r, c, "totalSupply", hs)  # noqa: E731
+        self.assertEqual(find_changes(CounterRpc(lambda h: 9 if 400 <= h < 500 else 5), FLM, 0, 100_000, read=read), [])
+        ch = find_changes(CounterRpc(lambda h: 9 if 400 <= h < 500 else (7 if h >= 90_000 else 5)), FLM, 0, 100_000, read=read)
+        self.assertEqual([h for h, _b, _a in ch], [90_000])
+
+    def test_neocli_node_gets_a_clear_error(self):
+        # C# neo-cli 3.10.2 (seed1.neo.org) answers invokescripthistoric with -32601 Method not found
+        code, out, err = run("history", "PolicyContract", "-q", "--replay", os.path.join(FIX, "neocli-history.json"))
+        self.assertEqual(code, 2)
+        self.assertIn("this node has no invokescripthistoric, which only NeoGo serves", err)
+        self.assertIn("status, check and diff of local files work on any node", err)
+
     def test_flm_supply_jump_recorded(self):
         args = ("probe", FLM, "--from", "12782000", "--until", "12783000", "-q", "--replay", os.path.join(FIX, "flm-probe.json"))
         code, out, _ = run(*args)

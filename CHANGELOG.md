@@ -1,8 +1,16 @@
 # Changelog
 
+## 0.3.1 (2026-12-12)
+
+- On a C# neo-cli node, `history`, on-chain `diff` and `probe` exit 2 with "this node has no invokescripthistoric,
+  which only NeoGo serves …" and name the commands that work on any node, instead of "node cannot answer historic
+  calls at 0 or …".
+- `probe` says when both ends of the range are equal: bisection does not look inside such a range, so a value that
+  changed and changed back there is not seen. README states this limit and has a node table from real runs.
+
 ## 0.3.0 (2026-12-12)
 
-- New `probe` command: pins every block where a no-argument read method (default `totalSupply`) changed its answer,
+- New `probe` command: pins, by bisection, the blocks where a no-argument read method (default `totalSupply`) changed its answer,
   shows the transactions and contract notifications in that block, the contract's updates in the range, and whether
   that block deployed, updated or destroyed it. Answers the kind of question in neo-project/neo#4749 ("supply of FLM
   increased 10,000-fold, what caused this?"): block 12,782,705, one transfer, no contract update.

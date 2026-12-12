@@ -85,7 +85,7 @@ def counters_at(rpc: Any, contract: str, heights: list[int]) -> dict[int, int | 
     out: dict[int, int | None] = {}
     for h, r in zip(heights, res):
         if isinstance(r, RpcError):
-            raise r
+            raise _historic(r)
         if r.get("state") != "HALT":
             raise RpcError(f"historic call at {h} faulted: {r.get('exception')}")
         out[h] = decode_stack(r["stack"][0])
@@ -93,7 +93,10 @@ def counters_at(rpc: Any, contract: str, heights: list[int]) -> dict[int, int | 
 
 
 def state_at(rpc: Any, contract: str, height: int) -> ContractState | None:
-    r = rpc.call("invokescripthistoric", [height, invoke_script_get_contract(contract)])
+    try:
+        r = rpc.call("invokescripthistoric", [height, invoke_script_get_contract(contract)])
+    except RpcError as exc:
+        raise _historic(exc) from exc
     if r.get("state") != "HALT":
         raise RpcError(f"historic getContract at {height} faulted: {r.get('exception')}")
     return ContractState.from_stack(r["stack"][0], height)
@@ -107,12 +110,25 @@ def states_at(rpc: Any, contract: str, heights: list[int]) -> dict[int, Contract
         chunk = heights[i : i + 8]
         for h, r in zip(chunk, rpc.batch([("invokescripthistoric", [h, script]) for h in chunk])):
             if isinstance(r, RpcError):
-                raise r
+                raise _historic(r)
             out[h] = ContractState.from_stack(r["stack"][0], h)
     return out
 
 
 _UNKNOWN = object()
+
+
+class NoHistoricCalls(RpcError):
+    """The node has no invokescripthistoric (C# neo-cli nodes)."""
+
+
+NO_HISTORIC = ("this node has no invokescripthistoric, which only NeoGo serves (C# neo-cli nodes do not); history, "
+               "diff of on-chain versions and probe need a NeoGo node that keeps old state, such as the default COZ "
+               "nodes (leave out --rpc). status, check and diff of local files work on any node.")
+
+
+def _historic(err: RpcError) -> RpcError:
+    return NoHistoricCalls(NO_HISTORIC, err.code) if err.code == -32601 else err
 
 
 def probe_at(rpc: Any, contract: str, method: str, heights: list[int]) -> dict[int, Any]:
@@ -125,7 +141,7 @@ def probe_at(rpc: Any, contract: str, method: str, heights: list[int]) -> dict[i
     out: dict[int, Any] = {}
     for h, r in zip(heights, res):
         if isinstance(r, RpcError):
-            raise r
+            raise _historic(r)
         out[h] = decode_stack(r["stack"][0]) if r.get("state") == "HALT" and r.get("stack") else None
     return out
 
@@ -141,11 +157,15 @@ def _safe_counters(rpc: Any, contract: str, heights: list[int], read: Callable =
         return {}
     try:
         return dict(read(rpc, contract, heights))
+    except NoHistoricCalls:
+        raise
     except RpcError:
         out: dict[int, Any] = {}
         for h in heights:
             try:
                 out.update(read(rpc, contract, [h]))
+            except NoHistoricCalls:
+                raise
             except RpcError:
                 out[h] = _UNKNOWN
         return out
