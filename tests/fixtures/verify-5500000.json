@@ -492,6 +492,24 @@
 ]
 },
 "[\"getblockcount\",[]]": 15733936,
+"[\"getblockheader\",[15733935,1]]": {
+"hash": "0x4cb1fcf069f5d7e262b05cc3c6ffb910f53628424dc52d64d4e4986eacf3b31e",
+"index": 15733935,
+"merkleroot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+"nextconsensus": "NXZSaAQyqS8aF9t9MPJSUffiK15f1eiwWc",
+"nonce": "1B69A181A434E5A7",
+"previousblockhash": "0x8de15dfb60561f995de7b4351b03fcfd743069047cd5bbd92529e5b496eaddc9",
+"primary": 0,
+"size": 696,
+"time": 1797324105258,
+"version": 0,
+"witnesses": [
+{
+"invocation": "DED77IenfDwg9h+DhN+l0qsxRWixyufGqK0l+c8Gfoo/4vvl/WpB8djxeeiNUhamtyH/wud+Ap1AkLOVNtlmK5V8DEA9T8h+gAu40HaaAFzRPdorozmnCkuiMlML0aXtWb8TCJkd2xlCUL5vD+MOLlN6Ay3HIOKAaE3XyKnzP6h0W7XtDEAC31XcG/7kaAbrOkvPpMLTsf39jeB+wLH8ldpDW9AHYBuagMfHBHIKHPiQDi3s9xyQ6ICrPFxh1IHm1/6CASJ+DEALfGdVmNBzwtSSg4h009vUTo1L3ZOyJDIY0C9o6iyXRr82qloKogGq3o33+DTtwa2B49nACO4HbcapfRiAiiBCDECR4p4XYYJZXIU7UNi1BpTGgr+FbGIXClHWdqAQMmdzoeZjF8lXNJ1jphjFnecxEd8hVEDPb0Rs5ZDBgkWvGklS",
+"verification": "FQwhAjmjdDZlL0GzuALKRMvLfWXTqguIyaA4AkO9vhqqXLNbDCEDYgh+H5rm59DB0Fu9F6ck4NX5JmLnZpgOR6UZTSLI+oAMIQNuruW4VuKaAwMHYwu68KY1NMARrxwslngtNuv7N9LrsAwhAptGvyCxn7PaGkWRusCazYbEYK4py3THY01lhwIgXsL3DCECqT04OtgrsrhZQ8g/uylzIbs3/MofjB6xif/StnRm1YoMIQOyCf1PU6cXDqRETgywprtqU8K9AWkmmJz4X5sPuhenDAwhA9nosWvZsi0zRdbUzeMb4cPh0WFTLj0MzsuV7OLrWDNuF0Ge0Nw6"
+}
+]
+},
 "[\"getcontractstate\",[\"0x48c40d4666f93408be1bef038b6722404d9a4c2a\"]]": {
 "hash": "0x48c40d4666f93408be1bef038b6722404d9a4c2a",
 "id": 12,

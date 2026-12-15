@@ -46,8 +46,11 @@ jobs:
         uses: ./
         with:
           lockfile: tests/fixtures/pins-5500000.lock
-      - name: the old lock failed the job
-        run: test "${{ steps.old.outcome }}" = failure
+      - name: the old lock failed with exit 3 (changed), not with an RPC, lock-file or stale-node error
+        run: |
+          echo "exit code ${{ steps.old.outputs.exit-code }}, outcome ${{ steps.old.outcome }}"
+          test "${{ steps.old.outputs.exit-code }}" = 3
+          test "${{ steps.old.outcome }}" = failure
       - name: re-pin to the current versions; verify must pass
         run: |
           PYTHONPATH=src python3 -m n3lineage lock -o "$RUNNER_TEMP/now.lock" -q \

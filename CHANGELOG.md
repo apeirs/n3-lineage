@@ -7,6 +7,12 @@
   the update blocks and txs (NeoGo) and the graded diff against the pinned version (any node). `lock` with no
   contracts re-pins the file.
 - `action.yml`: the same check as a GitHub Action (`uses: apeirs/n3-lineage@v0.4.0`), report in the run summary.
+- `verify` vouches for the node before it says "unchanged": exit 5 when the node is behind the pin block, its newest
+  block is older than `--max-head-age` (default 600 s), or it trails `--second-rpc` by more than 20 blocks; checked
+  before and after the contract reads (failover may switch nodes).
+- A missing, malformed or empty lock file exits 4 with one line naming the problem (no traceback, never exit 1).
+- Destroyed contracts no longer print "(no manifest or code change)"; a destroy that cannot be found after the pin
+  block is reported as such. The Action has an `exit-code` output and a `second-rpc` input; CI asserts exit 3.
 
 ## 0.3.1 (2026-12-12)
 

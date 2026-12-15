@@ -15,6 +15,9 @@ chain.
 | `pins-5500000.lock`    | the lock file that command wrote                                              |
 | `verify-5500000.json`  | `verify pins-5500000.lock`, recorded 2026-12-15 at block 15,733,935 (BurgerNEO v1 -> v2, PolicyContract v0 -> v2) |
 | `verify-5500000-neocli.json` | the same `verify` against C# neo-cli 3.10.2 (`seed1.neo.org:10332`): no historic calls |
+
+Both `verify` tapes also hold `getblockheader` of their tip (fetched 2026-12-15 from `mainnet1.neo.coz.io`, minus
+`confirmations`/`nextblockhash`), for the head-age check; tests replay them as if run one minute after that block.
 | `router-check.json`    | `check 0xf970f4ccecd765b63732b821775dc38c25d74f23 builds/router-v3/...`        |
 | `status.json`          | `status` on the router, PolicyContract and FLM                                 |
 | `status-missing.json`  | `status` on a hash that is not deployed (`Unknown contract`)                   |

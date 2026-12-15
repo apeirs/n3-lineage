@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -23,7 +24,19 @@ def _upgradable(st: ContractState) -> str:
     return upgrade_path(st.nef) or "none"
 from .rpc import RecordingRpc, ReplayRpc, Rpc, RpcError
 
-EXIT_OK, EXIT_FINDINGS, EXIT_ERROR, EXIT_CHANGED = 0, 1, 2, 3
+EXIT_OK, EXIT_FINDINGS, EXIT_ERROR, EXIT_CHANGED, EXIT_BAD_LOCK, EXIT_NOT_FRESH = 0, 1, 2, 3, 4, 5
+MAX_LAG = 20  # blocks a node may trail --second-rpc before verify refuses to vouch for it (about a minute)
+
+
+class LockError(ValueError):
+    """The lock file is missing, unreadable, malformed or empty (exit 4)."""
+
+
+class NotFresh(Exception):
+    """The node cannot be shown to be at or past the pin block and in sync (exit 5)."""
+
+
+_now = time.time  # tests replace this to replay recorded tips
 
 
 def _when(ms: int | None) -> str:
@@ -338,10 +351,36 @@ LOCK_FORMAT = 1
 
 
 def _read_lock(path: str) -> dict[str, Any]:
-    with open(path, encoding="utf-8") as fh:
-        doc = json.load(fh)
-    if doc.get("n3-lineage-lock") != LOCK_FORMAT:
-        raise ValueError(f"{path} is not an n3-lineage lock file (format {LOCK_FORMAT})")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except FileNotFoundError:
+        raise LockError(f"{path} not found; write it with `n3-lineage lock <contracts>`") from None
+    except (OSError, ValueError) as exc:
+        raise LockError(f"{path} is not readable JSON: {exc}") from None
+    if not isinstance(doc, dict) or doc.get("n3-lineage-lock") != LOCK_FORMAT:
+        raise LockError(f"{path} is not an n3-lineage lock file (format {LOCK_FORMAT})")
+    bad = lambda why: LockError(f"{path} is malformed: {why}; write it again with `n3-lineage lock`")  # noqa: E731
+    if doc.get("network") not in ("mainnet", "testnet"):
+        raise bad(f"network {doc.get('network')!r}")
+    if not isinstance(doc.get("block"), int) or isinstance(doc["block"], bool) or doc["block"] < 0:
+        raise bad(f"block {doc.get('block')!r}")
+    pins = doc.get("contracts")
+    if not isinstance(pins, list):
+        raise bad("no contracts list")
+    if not pins:
+        raise LockError(f"{path} pins no contracts, so it would vouch for nothing; "
+                        "write it with `n3-lineage lock <contracts>`")
+    for i, pin in enumerate(pins):
+        try:
+            st = ContractState.from_rpc(pin["state"])
+            ok = (isinstance(pin["name"], str) and isinstance(pin["script_sha256"], str)
+                  and pin["hash"] == st.hash and pin["updatecounter"] == st.updatecounter
+                  and isinstance(st.nef, dict) and isinstance(st.manifest.get("abi"), dict))
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise bad(f"contracts[{i}] lacks {exc}") from None
+        if not ok:
+            raise bad(f"contracts[{i}] ({pin.get('name')!r}) has wrong or inconsistent fields")
     return doc
 
 
@@ -401,13 +440,37 @@ def _update_blocks(rpc: Any, contract: str, lo: int, hi: int) -> list[dict[str, 
     return out
 
 
+def _fresh_tip(ctx: Ctx, rpc: Any, pinned: int) -> int:
+    """The node's tip, if it is past the pin block, its head is recent and it keeps up with --second-rpc."""
+    a = ctx.args
+    tip = rpc.call("getblockcount") - 1
+    if tip < pinned:
+        raise NotFresh(f"the node is at block {tip:,}, behind the pin block {pinned:,}: it cannot vouch for the "
+                       "pinned contracts (use another --rpc)")
+    head_ms = rpc.call("getblockheader", [tip, 1])["time"]
+    age = _now() - head_ms / 1000
+    if a.max_head_age and age > a.max_head_age:
+        old = f"{age / 60:,.0f} min" if age >= 120 else f"{age:.0f} s"
+        raise NotFresh(f"the node's newest block {tip:,} is {old} old ({_when(head_ms)}), more than "
+                       f"--max-head-age {a.max_head_age:g} s: it looks stuck (use another --rpc)")
+    for url in a.second_rpc:
+        try:
+            other = Rpc([url], timeout=a.timeout).call("getblockcount") - 1
+        except RpcError as exc:
+            raise NotFresh(f"--second-rpc {url} did not answer, so the node's height is unconfirmed: {exc}") from None
+        if tip < other - MAX_LAG:
+            raise NotFresh(f"the node is at block {tip:,}, {other - tip:,} behind --second-rpc {url} "
+                           f"(block {other:,}; up to {MAX_LAG} allowed): it is lagging (use another --rpc)")
+    return tip
+
+
 def cmd_verify(ctx: Ctx) -> int:
     """Exit 3 if any contract in the lock file was updated or destroyed since it was pinned, and say what changed."""
     a = ctx.args
     doc = _read_lock(a.lockfile)
     a.network = doc["network"]
     rpc = ctx.rpc()
-    tip = rpc.call("getblockcount") - 1
+    tip = _fresh_tip(ctx, rpc, doc["block"])
     results, code = [], EXIT_OK
     for pin in doc["contracts"]:
         old = ContractState.from_rpc(pin["state"])
@@ -426,6 +489,8 @@ def cmd_verify(ctx: Ctx) -> int:
             code = EXIT_CHANGED
             r["updates"] = _update_blocks(rpc, pin["hash"], doc["block"], tip)
         results.append(r)
+    # Failover may have moved the reads to another endpoint: that one must be fresh too.
+    _fresh_tip(ctx, rpc, doc["block"])
     if a.json:
         print(json.dumps({"lockfile": a.lockfile, "network": doc["network"], "pinned_at": doc["block"], "tip": tip,
                           "contracts": [dict(r, changes=[c.as_dict() for c in r["changes"]],
@@ -448,6 +513,10 @@ def cmd_verify(ctx: Ctx) -> int:
                 f" (hardfork {u['hardfork']})" if u["hardfork"] else "")
             tag = f"v{u['after']}" if u["after"] is not None else "destroyed"
             print(f"      {tag} at block {u['block']:,}  {_when(u['time_ms'])}  {who}")
+        if r["status"] == "destroyed":
+            print("      (destroyed: none of its methods can be called any more)" if ups or ups is None else
+                  "      (no destroy found after the pin block: this hash may never have existed on this network)")
+            continue
         _print_changes(r["changes"])
         s = summarize(r["changes"])
         if r["status"] == "updated":
@@ -521,6 +590,10 @@ def build_parser() -> argparse.ArgumentParser:
     vf = sub.add_parser("verify", parents=[common],
                         help="exit 3 if a pinned contract was updated or destroyed, and print what changed")
     vf.add_argument("lockfile", nargs="?", default="n3-lineage.lock")
+    vf.add_argument("--second-rpc", action="append", default=[], metavar="URL",
+                    help=f"another node; exit 5 if --rpc trails it by more than {MAX_LAG} blocks (repeatable)")
+    vf.add_argument("--max-head-age", type=float, default=600, metavar="SECONDS",
+                    help="exit 5 if the node's newest block is older than this (default 600; 0 = off)")
     vf.set_defaults(func=cmd_verify)
     return p
 
@@ -533,6 +606,12 @@ def main(argv: list[str] | None = None) -> int:
     except RpcError as exc:
         print(f"n3-lineage: RPC error: {exc}", file=sys.stderr)
         return EXIT_ERROR
+    except LockError as exc:
+        print(f"n3-lineage: {exc}", file=sys.stderr)
+        return EXIT_BAD_LOCK
+    except NotFresh as exc:
+        print(f"n3-lineage: {exc}", file=sys.stderr)
+        return EXIT_NOT_FRESH
     except (OSError, ValueError) as exc:
         print(f"n3-lineage: {exc}", file=sys.stderr)
         return EXIT_ERROR

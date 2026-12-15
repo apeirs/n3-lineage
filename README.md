@@ -58,6 +58,11 @@ re-typed method, a lost `safe` flag), `risk` (new call permissions or trusts, ne
 [Severity](#severity). The block, tx and sender of each update need a NeoGo node (the default COZ nodes); on a C#
 node `verify` says so and still prints the diff. `n3-lineage lock` with no contracts re-pins the ones in the file.
 
+`verify` only says "unchanged" for a node it can vouch for: its tip must be at or past the pin block, its newest
+block at most `--max-head-age` seconds old (default 600), and, with `--second-rpc URL`, it must not trail that
+node by more than 20 blocks. Otherwise it exits 5 and names the reason. A missing, malformed or empty lock file
+exits 4. See [exit codes](#exit-codes).
+
 As a GitHub Action, with the lock file committed next to your code:
 
 ```yaml
@@ -72,9 +77,11 @@ jobs:
       - uses: apeirs/n3-lineage@v0.4.0
         with:
           lockfile: n3-lineage.lock     # default; `rpc:` takes your own node URLs
+          second-rpc: https://rpc10.n3.nspcc.ru:10331   # optional: fail (exit 5) if the node lags behind this one
 ```
 
-The job fails on a change and the report goes to the run's summary page.
+The job fails on a change and the report goes to the run's summary page. The step's `exit-code` output holds the
+code below, so a later step can tell a changed contract (3) from a node or lock-file problem.
 
 ## Why
 
@@ -355,10 +362,20 @@ the C# and NeoGo compilers emit), `dynamic` means the script embeds the Contract
 -q / -v                         no progress on stderr / more detail
 --from HEIGHT, --limit N        probe only: first block, and how many changes before it shows samples instead
 -o FILE, --at HEIGHT            lock only: lock file (default n3-lineage.lock), pin the state after this block
+--second-rpc URL                verify only: another node; exit 5 if --rpc trails it by more than 20 blocks
+--max-head-age SECONDS          verify only: exit 5 if the node's newest block is older (default 600, 0 = off)
 ```
 
-Exit codes: `0` ok, `1` findings (`check` errors, `--strict`), `2` usage or RPC error, `3` `status` or `verify`
-changed.
+### Exit codes
+
+| code | meaning |
+|------|---------|
+| `0` | ok; for `verify`: every pinned contract unchanged, read from a node at or past the pin block and in sync |
+| `1` | findings: `check` errors, or a `breaking`/`risk` change with `--strict` (`diff`, `check`) |
+| `2` | usage or RPC error: no node answered, the node cannot serve the call, bad argument |
+| `3` | changed: `status --expect`/`--expect-sha` mismatch, or `verify` found a pinned contract updated or destroyed |
+| `4` | `verify` / re-pin `lock`: the lock file is missing, not JSON, not an n3-lineage lock, malformed or empty |
+| `5` | `verify`: cannot vouch for the node: it is behind the pin block, its newest block is older than `--max-head-age`, or it trails `--second-rpc` (or that node did not answer) |
 
 ## Requirements and limitations
 
@@ -375,7 +392,7 @@ Run on mainnet on 2026-12-12 against NeoGo 0.124.0 (`mainnet1.neo.coz.io`, `rpc1
 | `status C --expect N` | `getcontractstate` | works | works (`v11`, exit 0) |
 | `probe C` | `invokescripthistoric`, `getblock`, `getapplicationlog` | works | exit 2, same message |
 | `lock C` / `lock C --at H` | `getcontractstate` / `invokescripthistoric` | works | works / exit 2, same message |
-| `verify` | `getcontractstate`, `getblockcount`; update blocks: as `probe` | works | works without the update blocks (run 2026-12-15, `tests/fixtures/verify-5500000-neocli.json`) |
+| `verify` | `getcontractstate`, `getblockcount`, `getblockheader`; update blocks: as `probe` | works | works without the update blocks (run 2026-12-15, `tests/fixtures/verify-5500000-neocli.json`) |
 
 `tests/fixtures/neocli-history.json` holds the recorded neo-cli answer, so the message stays under test.
 
