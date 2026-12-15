@@ -52,7 +52,7 @@ $ echo $?
 3
 ```
 
-BurgerNEO's update changed the code of `onNEP17Payment` (what runs when NEO or GAS is sent to it) and added two
+BurgerNEO's update changed the code of `onNEP17Payment` (what runs when tokens are sent to it) and added two
 methods; the router runs the same code as in December 2022. Each change line is graded `breaking` (callers can FAULT: a removed or
 re-typed method, a lost `safe` flag), `risk` (new call permissions or trusts, new external calls) or `info`; see
 [Severity](#severity). The block, tx and sender of each update need a NeoGo node (the default COZ nodes); on a C#
