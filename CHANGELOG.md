@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- New `lock` and `verify`: pin the contracts your dApp calls (full manifest + NEF in `n3-lineage.lock`, or the
+  state after any block with `--at`); `verify` exits 3 when one was updated or destroyed and prints, per contract,
+  the update blocks and txs (NeoGo) and the graded diff against the pinned version (any node). `lock` with no
+  contracts re-pins the file.
+- `action.yml`: the same check as a GitHub Action (`uses: apeirs/n3-lineage@v0.4.0`), report in the run summary.
+
 ## 0.3.1 (2026-12-12)
 
 - On a C# neo-cli node, `history`, on-chain `diff` and `probe` exit 2 with "this node has no invokescripthistoric,

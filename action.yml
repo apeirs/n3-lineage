@@ -1,0 +1,31 @@
+name: n3-lineage verify
+description: Fail the job when a Neo N3 contract pinned in n3-lineage.lock was updated or destroyed, and say what changed
+branding:
+  icon: lock
+  color: green
+inputs:
+  lockfile:
+    description: lock file written by `n3-lineage lock`
+    default: n3-lineage.lock
+  rpc:
+    description: RPC URLs, space separated (default - the COZ public nodes of the lock file's network)
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        LOCKFILE: ${{ inputs.lockfile }}
+        RPC: ${{ inputs.rpc }}
+      run: |
+        args=()
+        for u in $RPC; do args+=(--rpc "$u"); done
+        report="$RUNNER_TEMP/n3-lineage-verify.txt"
+        set +e
+        python3 -m n3lineage verify "$LOCKFILE" -q "${args[@]}" > "$report"
+        code=$?
+        set -e
+        cat "$report"
+        { echo '### n3-lineage verify'; echo '```'; cat "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit $code
