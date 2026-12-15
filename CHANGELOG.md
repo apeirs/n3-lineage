@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-21)
 
 - New `lock` and `verify`: pin the contracts your dApp calls (full manifest + NEF in `n3-lineage.lock`, or the
   state after any block with `--at`); `verify` exits 3 when one was updated or destroyed and prints, per contract,
