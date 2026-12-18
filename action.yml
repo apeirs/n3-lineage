@@ -1,0 +1,42 @@
+name: n3-lineage verify
+description: Fail the job when a Neo N3 contract pinned in n3-lineage.lock was updated or destroyed, and say what changed
+branding:
+  icon: lock
+  color: green
+inputs:
+  lockfile:
+    description: lock file written by `n3-lineage lock`
+    default: n3-lineage.lock
+  rpc:
+    description: RPC URLs, space separated (default - the COZ public nodes of the lock file's network)
+    default: ""
+  second-rpc:
+    description: other node URLs, space separated; exit 5 if the rpc node lags behind them
+    default: ""
+outputs:
+  exit-code:
+    description: 0 unchanged, 3 changed, 2 RPC or usage error, 4 bad lock file, 5 node behind or stuck
+    value: ${{ steps.verify.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - id: verify
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        LOCKFILE: ${{ inputs.lockfile }}
+        RPC: ${{ inputs.rpc }}
+        SECOND_RPC: ${{ inputs.second-rpc }}
+      run: |
+        args=()
+        for u in $RPC; do args+=(--rpc "$u"); done
+        for u in $SECOND_RPC; do args+=(--second-rpc "$u"); done
+        report="$RUNNER_TEMP/n3-lineage-verify.txt"
+        set +e
+        python3 -m n3lineage verify "$LOCKFILE" -q "${args[@]}" > "$report" 2>&1
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        cat "$report"
+        { echo '### n3-lineage verify'; echo '```'; cat "$report"; echo "exit code $code"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit $code
