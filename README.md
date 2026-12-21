@@ -11,6 +11,78 @@ n3-lineage history 0xf970f4ccecd765b63732b821775dc38c25d74f23
 
 No keys, no indexer, no database, no dependencies beyond the Python standard library (3.10+).
 
+## Know when a contract you call is replaced
+
+Your dApp, wallet or bot calls other teams' contracts (a DEX router, a token, a marketplace, a native contract).
+Any of them can be replaced in place, same hash, at any time. Pin them once and let CI tell you, in plain words,
+when one changes:
+
+```
+$ n3-lineage lock 0x48c40d4666f93408be1bef038b6722404d9a4c2a 0xf970f4ccecd765b63732b821775dc38c25d74f23 PolicyContract
+n3-lineage.lock: 3 contract(s) pinned at block 15,733,927 (mainnet)
+$ n3-lineage verify        # in CI, daily: exit 0 while nothing changed, 3 when a pinned contract was updated or destroyed
+```
+
+The lock file keeps each contract's full manifest and NEF, so `verify` diffs the pinned version against the live
+one on any node, C# or NeoGo. A real run, with the same three contracts pinned at block 5,500,000 (June 2024)
+(`n3-lineage lock ... --at 5500000`), read on 2026-12-15:
+
+```
+$ n3-lineage verify
+n3-lineage.lock: 3 contract(s) pinned at block 5,500,000, read at block 15,733,935 (mainnet)
+BurgerNEO                0x48c40d4666f93408be1bef038b6722404d9a4c2a  v1 -> v2  UPDATED
+      v2 at block 9,444,580  2026-04-30 11:50Z  tx 0x26f1c0b5..bea3  by NfgJDvxqwQ4GmJkBcSVhH77dY7B4pSjQim
+      info      methods       added rewardEnabled() -> Boolean
+      info      methods       added switchRewardEnabled() -> Void
+      info      nef           script changed: 2284 -> 2357 bytes (+73), sha256 f0fa3f6cf9e9.. -> 621366841226..
+      info      code          code changed in 1 of 23 kept methods: onNEP17Payment/3
+      since the pinned version: 0 breaking, 0 risk, 4 info
+FlamingoSwapRouter       0xf970f4ccecd765b63732b821775dc38c25d74f23  v11  unchanged
+PolicyContract           0xcc5e4edd9f5f8dba8bb65734541df7a1c081c67b  v0 -> v2  UPDATED
+      v1 at block 7,300,000  2025-05-15 16:59Z  OnPersist (hardfork Echidna)
+      v2 at block 8,800,000  2026-02-03 17:07Z  OnPersist (hardfork Faun)
+      info      methods       added getBlockedAccounts() -> InteropInterface [safe]
+...
+      info      events        added event WhitelistFeeChanged(Hash160 contract, String method, Integer argCount, Any fee)
+      info      nef           script changed: 77 -> 161 bytes (+84), sha256 4adc3083aae3.. -> 097eb920d8e9..
+      since the pinned version: 0 breaking, 0 risk, 16 info
+
+2 of 3 pinned contract(s) changed; review the changes above, then `n3-lineage lock -o n3-lineage.lock` to accept them
+$ echo $?
+3
+```
+
+BurgerNEO's update changed the code of `onNEP17Payment` (what runs when tokens are sent to it) and added two
+methods; the router runs the same code as in December 2022. Each change line is graded `breaking` (callers can FAULT: a removed or
+re-typed method, a lost `safe` flag), `risk` (new call permissions or trusts, new external calls) or `info`; see
+[Severity](#severity). The block, tx and sender of each update need a NeoGo node (the default COZ nodes); on a C#
+node `verify` says so and still prints the diff. `n3-lineage lock` with no contracts re-pins the ones in the file.
+
+`verify` only says "unchanged" for a node it can vouch for: its tip must be at or past the pin block, its newest
+block at most `--max-head-age` seconds old (default 600), and, with `--second-rpc URL`, it must not trail that
+node by more than 20 blocks. Otherwise it exits 5 and names the reason. A missing, malformed or empty lock file
+exits 4. See [exit codes](#exit-codes).
+
+As a GitHub Action, with the lock file committed next to your code:
+
+```yaml
+on:
+  schedule: [{cron: "0 6 * * *"}]   # daily
+  pull_request:
+jobs:
+  neo-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: apeirs/n3-lineage@v0.4.0
+        with:
+          lockfile: n3-lineage.lock     # default; `rpc:` takes your own node URLs
+          second-rpc: https://rpc10.n3.nspcc.ru:10331   # optional: fail (exit 5) if the node lags behind this one
+```
+
+The job fails on a change and the report goes to the run's summary page. The step's `exit-code` output holds the
+code below, so a later step can tell a changed contract (3) from a node or lock-file problem.
+
 ## Why
 
 A Neo N3 contract can be replaced in place with `ContractManagement.update`. Its hash stays the same, but its
@@ -37,6 +109,7 @@ if you maintain one, nothing warns you before you push an update that drops a me
 | `check`   | Will `update` accept my new build, and what will it break for existing callers? |
 | `status`  | Is the contract still the version I audited or integrated? (for CI / cron) |
 | `probe`   | A read value (say `totalSupply`) changed: in which block, by which transaction, and was it an update? |
+| `lock` / `verify` | Was any contract I depend on updated or destroyed since I pinned it, and what changed? (for CI) |
 
 ## Output (real, mainnet, 2026-11-12)
 
@@ -216,7 +289,7 @@ $ echo $?
 ```
 
 Put that in a cron job or a scheduled CI workflow next to your dApp, and you hear about an upstream update the day
-it lands instead of when a call starts to FAULT.
+it lands instead of when a call starts to FAULT. `lock` / `verify` (above) do the same and also print what changed.
 
 ### `probe`: when did a value change, and was it an upgrade?
 
@@ -288,9 +361,21 @@ the C# and NeoGo compilers emit), `dynamic` means the script embeds the Contract
 --json                          machine-readable output
 -q / -v                         no progress on stderr / more detail
 --from HEIGHT, --limit N        probe only: first block, and how many changes before it shows samples instead
+-o FILE, --at HEIGHT            lock only: lock file (default n3-lineage.lock), pin the state after this block
+--second-rpc URL                verify only: another node; exit 5 if --rpc trails it by more than 20 blocks
+--max-head-age SECONDS          verify only: exit 5 if the node's newest block is older (default 600, 0 = off)
 ```
 
-Exit codes: `0` ok, `1` findings (`check` errors, `--strict`), `2` usage or RPC error, `3` `status` changed.
+### Exit codes
+
+| code | meaning |
+|------|---------|
+| `0` | ok; for `verify`: every pinned contract unchanged, read from a node at or past the pin block and in sync |
+| `1` | findings: `check` errors, or a `breaking`/`risk` change with `--strict` (`diff`, `check`) |
+| `2` | usage or RPC error: no node answered, the node cannot serve the call, bad argument |
+| `3` | changed: `status --expect`/`--expect-sha` mismatch, or `verify` found a pinned contract updated or destroyed |
+| `4` | `verify` / re-pin `lock`: the lock file is missing, not JSON, not an n3-lineage lock, malformed or empty |
+| `5` | `verify`: cannot vouch for the node: it is behind the pin block, its newest block is older than `--max-head-age`, or it trails `--second-rpc` (or that node did not answer) |
 
 ## Requirements and limitations
 
@@ -306,6 +391,8 @@ Run on mainnet on 2026-12-12 against NeoGo 0.124.0 (`mainnet1.neo.coz.io`, `rpc1
 | `check C build.manifest.json` | `getcontractstate` | works | works (router v3 build: `6 breaking, 1 risk, 7 info`, as on NeoGo) |
 | `status C --expect N` | `getcontractstate` | works | works (`v11`, exit 0) |
 | `probe C` | `invokescripthistoric`, `getblock`, `getapplicationlog` | works | exit 2, same message |
+| `lock C` / `lock C --at H` | `getcontractstate` / `invokescripthistoric` | works | works / exit 2, same message |
+| `verify` | `getcontractstate`, `getblockcount`, `getblockheader`; update blocks: as `probe` | works | works without the update blocks (run 2026-12-15, `tests/fixtures/verify-5500000-neocli.json`) |
 
 `tests/fixtures/neocli-history.json` holds the recorded neo-cli answer, so the message stays under test.
 

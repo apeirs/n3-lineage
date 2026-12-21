@@ -35,6 +35,30 @@ jobs:
           grep -q "11 update(s) since deploy at block 596,838" history.txt
           grep -q "code changed in 4 of 21 kept methods: swapTokenInForTokenOut/4" history.txt
 
+  action:
+    name: GitHub Action (public mainnet RPC)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: pinned at block 5,500,000; BurgerNEO and PolicyContract were updated since, so this must fail
+        id: old
+        continue-on-error: true
+        uses: ./
+        with:
+          lockfile: tests/fixtures/pins-5500000.lock
+      - name: the old lock failed with exit 3 (changed), not with an RPC, lock-file or stale-node error
+        run: |
+          echo "exit code ${{ steps.old.outputs.exit-code }}, outcome ${{ steps.old.outcome }}"
+          test "${{ steps.old.outputs.exit-code }}" = 3
+          test "${{ steps.old.outcome }}" = failure
+      - name: re-pin to the current versions; verify must pass
+        run: |
+          PYTHONPATH=src python3 -m n3lineage lock -o "$RUNNER_TEMP/now.lock" -q \
+            0x48c40d4666f93408be1bef038b6722404d9a4c2a 0xf970f4ccecd765b63732b821775dc38c25d74f23 PolicyContract
+      - uses: ./
+        with:
+          lockfile: ${{ runner.temp }}/now.lock
+
   live:
     name: live tests (public mainnet RPC)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

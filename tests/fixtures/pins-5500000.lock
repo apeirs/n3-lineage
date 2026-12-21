@@ -1,0 +1,1057 @@
+{
+ "block": 5500000,
+ "contracts": [
+  {
+   "hash": "0x48c40d4666f93408be1bef038b6722404d9a4c2a",
+   "name": "BurgerNEO",
+   "script_sha256": "f0fa3f6cf9e9dfccd839656b3b875b31f330048cda1fa65ebe79dede475aa5c1",
+   "state": {
+    "hash": "0x48c40d4666f93408be1bef038b6722404d9a4c2a",
+    "id": 12,
+    "manifest": {
+     "abi": {
+      "events": [
+       {
+        "name": "Transfer",
+        "parameters": [
+         {
+          "name": "from",
+          "type": "Hash160"
+         },
+         {
+          "name": "to",
+          "type": "Hash160"
+         },
+         {
+          "name": "amount",
+          "type": "Integer"
+         }
+        ]
+       }
+      ],
+      "methods": [
+       {
+        "name": "symbol",
+        "offset": 2254,
+        "parameters": [],
+        "returntype": "String",
+        "safe": false
+       },
+       {
+        "name": "decimals",
+        "offset": 2269,
+        "parameters": [],
+        "returntype": "Integer",
+        "safe": false
+       },
+       {
+        "name": "totalSupply",
+        "offset": 40,
+        "parameters": [],
+        "returntype": "Integer",
+        "safe": true
+       },
+       {
+        "name": "balanceOf",
+        "offset": 85,
+        "parameters": [
+         {
+          "name": "owner",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Integer",
+        "safe": true
+       },
+       {
+        "name": "owner",
+        "offset": 840,
+        "parameters": [],
+        "returntype": "Hash160",
+        "safe": false
+       },
+       {
+        "name": "agent",
+        "offset": 867,
+        "parameters": [
+         {
+          "name": "i",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Hash160",
+        "safe": false
+       },
+       {
+        "name": "strategist",
+        "offset": 930,
+        "parameters": [],
+        "returntype": "Hash160",
+        "safe": false
+       },
+       {
+        "name": "candidate",
+        "offset": 957,
+        "parameters": [
+         {
+          "name": "target",
+          "type": "PublicKey"
+         }
+        ],
+        "returntype": "ByteArray",
+        "safe": false
+       },
+       {
+        "name": "reward",
+        "offset": 990,
+        "parameters": [
+         {
+          "name": "account",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Integer",
+        "safe": false
+       },
+       {
+        "name": "rPS",
+        "offset": 1236,
+        "parameters": [],
+        "returntype": "Integer",
+        "safe": false
+       },
+       {
+        "name": "onNEP17Payment",
+        "offset": 1260,
+        "parameters": [
+         {
+          "name": "from",
+          "type": "Hash160"
+         },
+         {
+          "name": "amount",
+          "type": "Integer"
+         },
+         {
+          "name": "data",
+          "type": "Any"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "transfer",
+        "offset": 1794,
+        "parameters": [
+         {
+          "name": "from",
+          "type": "Hash160"
+         },
+         {
+          "name": "to",
+          "type": "Hash160"
+         },
+         {
+          "name": "amount",
+          "type": "Integer"
+         },
+         {
+          "name": "data",
+          "type": "Any"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": false
+       },
+       {
+        "name": "syncAccount",
+        "offset": 1039,
+        "parameters": [
+         {
+          "name": "account",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": false
+       },
+       {
+        "name": "trigVote",
+        "offset": 1828,
+        "parameters": [
+         {
+          "name": "i",
+          "type": "Integer"
+         },
+         {
+          "name": "target",
+          "type": "PublicKey"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "trigTransfer",
+        "offset": 1900,
+        "parameters": [
+         {
+          "name": "i",
+          "type": "Integer"
+         },
+         {
+          "name": "j",
+          "type": "Integer"
+         },
+         {
+          "name": "amount",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "setOwner",
+        "offset": 1947,
+        "parameters": [
+         {
+          "name": "owner",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "setAgent",
+        "offset": 1984,
+        "parameters": [
+         {
+          "name": "i",
+          "type": "Integer"
+         },
+         {
+          "name": "agent",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "setStrategist",
+        "offset": 2047,
+        "parameters": [
+         {
+          "name": "strategist",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "allowCandidate",
+        "offset": 2078,
+        "parameters": [
+         {
+          "name": "target",
+          "type": "PublicKey"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "disallowCandidate",
+        "offset": 2126,
+        "parameters": [
+         {
+          "name": "target",
+          "type": "PublicKey"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "update",
+        "offset": 2172,
+        "parameters": [
+         {
+          "name": "nefFile",
+          "type": "ByteArray"
+         },
+         {
+          "name": "manifest",
+          "type": "String"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "pika",
+        "offset": 2197,
+        "parameters": [
+         {
+          "name": "amount",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "_initialize",
+        "offset": 2228,
+        "parameters": [],
+        "returntype": "Void",
+        "safe": false
+       }
+      ]
+     },
+     "extra": {
+      "Author": "NEOBURGER",
+      "Description": "NeoBurger Core Contract",
+      "Email": "developer@neo.org"
+     },
+     "features": {},
+     "groups": [],
+     "name": "BurgerNEO",
+     "permissions": [
+      {
+       "contract": "*",
+       "methods": "*"
+      }
+     ],
+     "supportedstandards": [
+      "NEP-17"
+     ],
+     "trusts": []
+    },
+    "nef": {
+     "checksum": 938341239,
+     "compiler": "Neo.Compiler.CSharp 3.0.3",
+     "magic": 860243278,
+     "script": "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",
+     "source": "",
+     "tokens": [
+      {
+       "callflags": "All",
+       "hash": "0xfffdc93764dbaddd97c48f252a53ea4643faa3fd",
+       "hasreturnvalue": true,
+       "method": "getContract",
+       "paramcount": 1
+      },
+      {
+       "callflags": "All",
+       "hash": "0xef4073a0f2b305a38ec4050e4d3d28bc40ea63f5",
+       "hasreturnvalue": true,
+       "method": "transfer",
+       "paramcount": 4
+      },
+      {
+       "callflags": "All",
+       "hash": "0xef4073a0f2b305a38ec4050e4d3d28bc40ea63f5",
+       "hasreturnvalue": true,
+       "method": "balanceOf",
+       "paramcount": 1
+      },
+      {
+       "callflags": "All",
+       "hash": "0xd2a4cff31913016155e38e474a2c06d08be276cf",
+       "hasreturnvalue": true,
+       "method": "transfer",
+       "paramcount": 4
+      },
+      {
+       "callflags": "All",
+       "hash": "0xfffdc93764dbaddd97c48f252a53ea4643faa3fd",
+       "hasreturnvalue": false,
+       "method": "update",
+       "paramcount": 3
+      }
+     ]
+    },
+    "updatecounter": 1
+   },
+   "updatecounter": 1
+  },
+  {
+   "hash": "0xf970f4ccecd765b63732b821775dc38c25d74f23",
+   "name": "FlamingoSwapRouter",
+   "script_sha256": "bbaf8ef20a79c8dd7b9d187f1cc1b13b463c5dd9eba3d88d8e7209f866df7d7a",
+   "state": {
+    "hash": "0xf970f4ccecd765b63732b821775dc38c25d74f23",
+    "id": 29,
+    "manifest": {
+     "abi": {
+      "events": [
+       {
+        "name": "Fault",
+        "parameters": [
+         {
+          "name": "message",
+          "type": "String"
+         },
+         {
+          "name": "paras",
+          "type": "Array"
+         }
+        ]
+       }
+      ],
+      "methods": [
+       {
+        "name": "verify",
+        "offset": 60,
+        "parameters": [],
+        "returntype": "Boolean",
+        "safe": false
+       },
+       {
+        "name": "getAdmin",
+        "offset": 74,
+        "parameters": [],
+        "returntype": "Hash160",
+        "safe": false
+       },
+       {
+        "name": "setAdmin",
+        "offset": 152,
+        "parameters": [
+         {
+          "name": "admin",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": false
+       },
+       {
+        "name": "update",
+        "offset": 284,
+        "parameters": [
+         {
+          "name": "nefFile",
+          "type": "ByteArray"
+         },
+         {
+          "name": "manifest",
+          "type": "String"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "addLiquidity",
+        "offset": 324,
+        "parameters": [
+         {
+          "name": "sender",
+          "type": "Hash160"
+         },
+         {
+          "name": "tokenA",
+          "type": "Hash160"
+         },
+         {
+          "name": "tokenB",
+          "type": "Hash160"
+         },
+         {
+          "name": "amountADesired",
+          "type": "Integer"
+         },
+         {
+          "name": "amountBDesired",
+          "type": "Integer"
+         },
+         {
+          "name": "amountAMin",
+          "type": "Integer"
+         },
+         {
+          "name": "amountBMin",
+          "type": "Integer"
+         },
+         {
+          "name": "deadLine",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Array",
+        "safe": false
+       },
+       {
+        "name": "addLiquidity",
+        "offset": 1191,
+        "parameters": [
+         {
+          "name": "tokenA",
+          "type": "Hash160"
+         },
+         {
+          "name": "tokenB",
+          "type": "Hash160"
+         },
+         {
+          "name": "amountADesired",
+          "type": "Integer"
+         },
+         {
+          "name": "amountBDesired",
+          "type": "Integer"
+         },
+         {
+          "name": "amountAMin",
+          "type": "Integer"
+         },
+         {
+          "name": "amountBMin",
+          "type": "Integer"
+         },
+         {
+          "name": "deadLine",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Array",
+        "safe": false
+       },
+       {
+        "name": "removeLiquidity",
+        "offset": 1804,
+        "parameters": [
+         {
+          "name": "sender",
+          "type": "Hash160"
+         },
+         {
+          "name": "tokenA",
+          "type": "Hash160"
+         },
+         {
+          "name": "tokenB",
+          "type": "Hash160"
+         },
+         {
+          "name": "liquidity",
+          "type": "Integer"
+         },
+         {
+          "name": "amountAMin",
+          "type": "Integer"
+         },
+         {
+          "name": "amountBMin",
+          "type": "Integer"
+         },
+         {
+          "name": "deadLine",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Array",
+        "safe": false
+       },
+       {
+        "name": "removeLiquidity",
+        "offset": 2107,
+        "parameters": [
+         {
+          "name": "tokenA",
+          "type": "Hash160"
+         },
+         {
+          "name": "tokenB",
+          "type": "Hash160"
+         },
+         {
+          "name": "liquidity",
+          "type": "Integer"
+         },
+         {
+          "name": "amountAMin",
+          "type": "Integer"
+         },
+         {
+          "name": "amountBMin",
+          "type": "Integer"
+         },
+         {
+          "name": "deadLine",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Array",
+        "safe": false
+       },
+       {
+        "name": "quote",
+        "offset": 1017,
+        "parameters": [
+         {
+          "name": "amountA",
+          "type": "Integer"
+         },
+         {
+          "name": "reserveA",
+          "type": "Integer"
+         },
+         {
+          "name": "reserveB",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Integer",
+        "safe": false
+       },
+       {
+        "name": "getAmountOut",
+        "offset": 2420,
+        "parameters": [
+         {
+          "name": "amountIn",
+          "type": "Integer"
+         },
+         {
+          "name": "reserveIn",
+          "type": "Integer"
+         },
+         {
+          "name": "reserveOut",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Integer",
+        "safe": false
+       },
+       {
+        "name": "getAmountIn",
+        "offset": 2496,
+        "parameters": [
+         {
+          "name": "amountOut",
+          "type": "Integer"
+         },
+         {
+          "name": "reserveIn",
+          "type": "Integer"
+         },
+         {
+          "name": "reserveOut",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Integer",
+        "safe": false
+       },
+       {
+        "name": "getAmountsOut",
+        "offset": 2573,
+        "parameters": [
+         {
+          "name": "amountIn",
+          "type": "Integer"
+         },
+         {
+          "name": "paths",
+          "type": "Array"
+         }
+        ],
+        "returntype": "Array",
+        "safe": false
+       },
+       {
+        "name": "getAmountsIn",
+        "offset": 2762,
+        "parameters": [
+         {
+          "name": "amountOut",
+          "type": "Integer"
+         },
+         {
+          "name": "paths",
+          "type": "Array"
+         }
+        ],
+        "returntype": "Array",
+        "safe": false
+       },
+       {
+        "name": "getReserves",
+        "offset": 729,
+        "parameters": [
+         {
+          "name": "tokenA",
+          "type": "Hash160"
+         },
+         {
+          "name": "tokenB",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Array",
+        "safe": false
+       },
+       {
+        "name": "onNEP17Payment",
+        "offset": 2951,
+        "parameters": [
+         {
+          "name": "sender",
+          "type": "Hash160"
+         },
+         {
+          "name": "amountIn",
+          "type": "Integer"
+         },
+         {
+          "name": "data",
+          "type": "Any"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "swapTokenInForTokenOut",
+        "offset": 2955,
+        "parameters": [
+         {
+          "name": "sender",
+          "type": "Hash160"
+         },
+         {
+          "name": "amountIn",
+          "type": "Integer"
+         },
+         {
+          "name": "amountOutMin",
+          "type": "Integer"
+         },
+         {
+          "name": "paths",
+          "type": "Array"
+         },
+         {
+          "name": "deadLine",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": false
+       },
+       {
+        "name": "swapTokenInForTokenOut",
+        "offset": 3612,
+        "parameters": [
+         {
+          "name": "amountIn",
+          "type": "Integer"
+         },
+         {
+          "name": "amountOutMin",
+          "type": "Integer"
+         },
+         {
+          "name": "paths",
+          "type": "Array"
+         },
+         {
+          "name": "deadLine",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": false
+       },
+       {
+        "name": "swapTokenOutForTokenIn",
+        "offset": 3867,
+        "parameters": [
+         {
+          "name": "sender",
+          "type": "Hash160"
+         },
+         {
+          "name": "amountOut",
+          "type": "Integer"
+         },
+         {
+          "name": "amountInMax",
+          "type": "Integer"
+         },
+         {
+          "name": "paths",
+          "type": "Array"
+         },
+         {
+          "name": "deadLine",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": false
+       },
+       {
+        "name": "swapTokenOutForTokenIn",
+        "offset": 4080,
+        "parameters": [
+         {
+          "name": "amountOut",
+          "type": "Integer"
+         },
+         {
+          "name": "amountInMax",
+          "type": "Integer"
+         },
+         {
+          "name": "paths",
+          "type": "Array"
+         },
+         {
+          "name": "deadLine",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": false
+       },
+       {
+        "name": "getExchangePairWithAssert",
+        "offset": 843,
+        "parameters": [
+         {
+          "name": "tokenA",
+          "type": "Hash160"
+         },
+         {
+          "name": "tokenB",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Hash160",
+        "safe": false
+       },
+       {
+        "name": "_initialize",
+        "offset": 4343,
+        "parameters": [],
+        "returntype": "Void",
+        "safe": false
+       }
+      ]
+     },
+     "extra": {
+      "Author": "Flamingo Finance",
+      "Description": "This is a Flamingo Contract",
+      "Email": "developer@flamingo.finance"
+     },
+     "features": {},
+     "groups": [],
+     "name": "FlamingoSwapRouter",
+     "permissions": [
+      {
+       "contract": "*",
+       "methods": "*"
+      }
+     ],
+     "supportedstandards": [],
+     "trusts": []
+    },
+    "nef": {
+     "checksum": 2884639513,
+     "compiler": "Neo.Compiler.CSharp 3.3.0",
+     "magic": 860243278,
+     "script": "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//9/MgwDAAAAAAEAAACfc3lrznlqzjU3+P//dGwRzmwQzmhqzjXD/v//SmhrUdBFakqcckVqabUkpmgiAkBXBQIMDElOVkFMSURfUEFUSHnKErg1EPb//3nKxCFwecoRn0oCAAAAgC4EIgpKAv///38yHgP/////AAAAAJFKAv///38yDAMAAAAAAQAAAJ9xeEpoaVHQRWlyIllqEZ9KAgAAAIAuBCIKSgL///9/Mh4D/////wAAAACRSgL///9/MgwDAAAAAAEAAACfc3lqznlrzjV69///dGwRzmwQzmhqzjVS/v//SmhrUdBFakqdckVqELckpmgiAkBXAANAVwIFDBJJbnZhbGlkIFBhcmFtZXRlcnN4StkoUMoAFLOrJAcQ2yAiBXkQtyQHENsgIgV6ELgkBxDbICIGe8oSuCQHENsgIgV8ELc1GvX//wwJRm9yYmlkZGVueEH4J+yMNQT1//8MFUV4Y2VlZGVkIHRoZSBkZWFkbGluZUG3w4gDfLY14fT//3t5Nfj9//9wDBZJbnN1ZmZpY2llbnQgQW1vdW50T3V0aGjKEZ9KAgAAAIAuBCIKSgL///9/Mh4D/////wAAAACRSgL///9/MgwDAAAAAAEAAACfznq4NYb0//97Ec57EM411/b//3FoEM5peHsQzjW69///eHtoNAgR2yAiAkBXCQN5yhGfSgIAAACALgQiCkoC////fzIeA/////8AAAAAkUoC////fzIMAwAAAAABAAAAn3B6WpgmHAwMSW52YWxpZCBQYXRoeRDOeWjOmDUN9P//EHEjKgEAAHlpznJ5aRGeSgIAAACALgQiCkoC////fzIeA/////8AAAAAkUoC////fzIMAwAAAAABAAAAn85zeGkRnkoCAAAAgC4EIgpKAv///38yHgP/////AAAAAJFKAv///38yDAMAAAAAAQAAAJ/OdBB1EHZqDAEAi9shawwBAIvbIbUmCGxKdkUiBmxKdUV6dwdpecoSn0oCAAAAgC4EIgpKAv///38yHgP/////AAAAAJFKAv///38yDAMAAAAAAQAAAJ+1Jj95aRKeSgIAAACALgQiCkoC////fzIeA/////8AAAAAkUoC////fzIMAwAAAAABAAAAn85rNWX1//9KdwdFa2o1WvX//3cIC28Hbm0UwB8MBHN3YXBvCEFifVtSRWlKnHFFaWi1Jdj+//9AVwMEDBJJbnZhbGlkIFBhcmFtZXRlcnN4ELckBxDbICIFeRC4JAcQ2yAiBnrKErgkBxDbICIFexC3NZry//9BOVNuPHAMCUZvcmJpZGRlbmg3AQALmDV+8v//DBVFeGNlZWRlZCB0aGUgZGVhZGxpbmVBt8OIA3u2NVvy//96eDVy+///cQwWSW5zdWZmaWNpZW50IEFtb3VudE91dGlpyhGfSgIAAACALgQiCkoC////fzIeA/////8AAAAAkUoC////fzIMAwAAAAABAAAAn855uDUA8v//ehHOehDONVH0//9yaRDOamh6EM41K/f//2h6aTWC/f//EdsgIgJAVwIFDBJJbnZhbGlkIFBhcmFtZXRlcnN4StkoUMoAFLOrJAcQ2yAiBXkQtyQHENsgIgV6ELgkBxDbICIGe8oSuCQHENsgIgV8ELc1ivH//wwJRm9yYmlkZGVueEH4J+yMNXTx//8MFUV4Y2VlZGVkIHRoZSBkZWFkbGluZUG3w4gDfLY1UfH//3t5NSX7//9wDBJFeGNlc3NpdmUgQW1vdW50SW5oEM56tjUr8f//exHOexDONXzz//9xaBDOaXh7EM41X/T//3h7aDWt/P//EdsgIgJAVwMEDBJJbnZhbGlkIFBhcmFtZXRlcnN4ELckBxDbICIFeRC4JAcQ2yAiBnrKErgkBxDbICIFexC3Ncbw//9BOVNuPHAMCUZvcmJpZGRlbmg3AQALmDWq8P//DBVFeGNlZWRlZCB0aGUgZGVhZGxpbmVBt8OIA3u2NYfw//96eDVb+v//cQwSRXhjZXNzaXZlIEFtb3VudEluaRDOebY1YfD//3oRznoQzjWy8v//cmkQzmpoehDONYz1//9oemk14/v//xHbICICQFcAAnl4QZv2Z85B5j8YhEBXAAJ52yh4QZv2Z85B5j8YhEDbKEBXAAJ52yh4QZv2Z85B5j8YhEBB5j8YhEBWAwwUvd9AmPh4yfszwD/PNoKmBDzVNYZgDBT8bgpYLZt+7iTRvuDrgnkNYSAtymEMFCj+EAUcJIjX8qtwtTu1P80NzZLkYkA=",
+     "source": "",
+     "tokens": [
+      {
+       "callflags": "All",
+       "hash": "0xfffdc93764dbaddd97c48f252a53ea4643faa3fd",
+       "hasreturnvalue": false,
+       "method": "update",
+       "paramcount": 3
+      },
+      {
+       "callflags": "All",
+       "hash": "0xfffdc93764dbaddd97c48f252a53ea4643faa3fd",
+       "hasreturnvalue": true,
+       "method": "getContract",
+       "paramcount": 1
+      }
+     ]
+    },
+    "updatecounter": 11
+   },
+   "updatecounter": 11
+  },
+  {
+   "hash": "0xcc5e4edd9f5f8dba8bb65734541df7a1c081c67b",
+   "name": "PolicyContract",
+   "script_sha256": "4adc3083aae379c4dcf1a439c99aab2e7db1bdc2f69fe1ac448b988346274d0d",
+   "state": {
+    "hash": "0xcc5e4edd9f5f8dba8bb65734541df7a1c081c67b",
+    "id": -7,
+    "manifest": {
+     "abi": {
+      "events": [],
+      "methods": [
+       {
+        "name": "blockAccount",
+        "offset": 0,
+        "parameters": [
+         {
+          "name": "account",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": false
+       },
+       {
+        "name": "getAttributeFee",
+        "offset": 7,
+        "parameters": [
+         {
+          "name": "attributeType",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Integer",
+        "safe": true
+       },
+       {
+        "name": "getExecFeeFactor",
+        "offset": 14,
+        "parameters": [],
+        "returntype": "Integer",
+        "safe": true
+       },
+       {
+        "name": "getFeePerByte",
+        "offset": 21,
+        "parameters": [],
+        "returntype": "Integer",
+        "safe": true
+       },
+       {
+        "name": "getStoragePrice",
+        "offset": 28,
+        "parameters": [],
+        "returntype": "Integer",
+        "safe": true
+       },
+       {
+        "name": "isBlocked",
+        "offset": 35,
+        "parameters": [
+         {
+          "name": "account",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": true
+       },
+       {
+        "name": "setAttributeFee",
+        "offset": 42,
+        "parameters": [
+         {
+          "name": "attributeType",
+          "type": "Integer"
+         },
+         {
+          "name": "value",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "setExecFeeFactor",
+        "offset": 49,
+        "parameters": [
+         {
+          "name": "value",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "setFeePerByte",
+        "offset": 56,
+        "parameters": [
+         {
+          "name": "value",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "setStoragePrice",
+        "offset": 63,
+        "parameters": [
+         {
+          "name": "value",
+          "type": "Integer"
+         }
+        ],
+        "returntype": "Void",
+        "safe": false
+       },
+       {
+        "name": "unblockAccount",
+        "offset": 70,
+        "parameters": [
+         {
+          "name": "account",
+          "type": "Hash160"
+         }
+        ],
+        "returntype": "Boolean",
+        "safe": false
+       }
+      ]
+     },
+     "extra": null,
+     "features": {},
+     "groups": [],
+     "name": "PolicyContract",
+     "permissions": [
+      {
+       "contract": "*",
+       "methods": "*"
+      }
+     ],
+     "supportedstandards": [],
+     "trusts": []
+    },
+    "nef": {
+     "checksum": 1094259016,
+     "compiler": "neo-core-v3.0",
+     "magic": 860243278,
+     "script": "EEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0A=",
+     "source": "",
+     "tokens": []
+    },
+    "updatecounter": 0
+   },
+   "updatecounter": 0
+  }
+ ],
+ "n3-lineage-lock": 1,
+ "network": "mainnet"
+}

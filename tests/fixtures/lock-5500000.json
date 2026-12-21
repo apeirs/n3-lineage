@@ -1,0 +1,3473 @@
+{
+"[\"getcontractstate\",[\"PolicyContract\"]]": {
+"hash": "0xcc5e4edd9f5f8dba8bb65734541df7a1c081c67b",
+"id": -7,
+"manifest": {
+"abi": {
+"events": [
+{
+"name": "MillisecondsPerBlockChanged",
+"parameters": [
+{
+"name": "old",
+"type": "Integer"
+},
+{
+"name": "new",
+"type": "Integer"
+}
+]
+},
+{
+"name": "WhitelistFeeChanged",
+"parameters": [
+{
+"name": "contract",
+"type": "Hash160"
+},
+{
+"name": "method",
+"type": "String"
+},
+{
+"name": "argCount",
+"type": "Integer"
+},
+{
+"name": "fee",
+"type": "Any"
+}
+]
+},
+{
+"name": "RecoveredFund",
+"parameters": [
+{
+"name": "account",
+"type": "Hash160"
+}
+]
+}
+],
+"methods": [
+{
+"name": "blockAccount",
+"offset": 0,
+"parameters": [
+{
+"name": "account",
+"type": "Hash160"
+}
+],
+"returntype": "Boolean",
+"safe": false
+},
+{
+"name": "getAttributeFee",
+"offset": 7,
+"parameters": [
+{
+"name": "attributeType",
+"type": "Integer"
+}
+],
+"returntype": "Integer",
+"safe": true
+},
+{
+"name": "getBlockedAccounts",
+"offset": 14,
+"parameters": [],
+"returntype": "InteropInterface",
+"safe": true
+},
+{
+"name": "getExecFeeFactor",
+"offset": 21,
+"parameters": [],
+"returntype": "Integer",
+"safe": true
+},
+{
+"name": "getExecPicoFeeFactor",
+"offset": 28,
+"parameters": [],
+"returntype": "Integer",
+"safe": true
+},
+{
+"name": "getFeePerByte",
+"offset": 35,
+"parameters": [],
+"returntype": "Integer",
+"safe": true
+},
+{
+"name": "getMaxTraceableBlocks",
+"offset": 42,
+"parameters": [],
+"returntype": "Integer",
+"safe": true
+},
+{
+"name": "getMaxValidUntilBlockIncrement",
+"offset": 49,
+"parameters": [],
+"returntype": "Integer",
+"safe": true
+},
+{
+"name": "getMillisecondsPerBlock",
+"offset": 56,
+"parameters": [],
+"returntype": "Integer",
+"safe": true
+},
+{
+"name": "getStoragePrice",
+"offset": 63,
+"parameters": [],
+"returntype": "Integer",
+"safe": true
+},
+{
+"name": "getWhitelistFeeContracts",
+"offset": 70,
+"parameters": [],
+"returntype": "InteropInterface",
+"safe": true
+},
+{
+"name": "isBlocked",
+"offset": 77,
+"parameters": [
+{
+"name": "account",
+"type": "Hash160"
+}
+],
+"returntype": "Boolean",
+"safe": true
+},
+{
+"name": "recoverFund",
+"offset": 84,
+"parameters": [
+{
+"name": "account",
+"type": "Hash160"
+},
+{
+"name": "token",
+"type": "Hash160"
+}
+],
+"returntype": "Boolean",
+"safe": false
+},
+{
+"name": "removeWhitelistFeeContract",
+"offset": 91,
+"parameters": [
+{
+"name": "contractHash",
+"type": "Hash160"
+},
+{
+"name": "method",
+"type": "String"
+},
+{
+"name": "argCount",
+"type": "Integer"
+}
+],
+"returntype": "Void",
+"safe": false
+},
+{
+"name": "setAttributeFee",
+"offset": 98,
+"parameters": [
+{
+"name": "attributeType",
+"type": "Integer"
+},
+{
+"name": "value",
+"type": "Integer"
+}
+],
+"returntype": "Void",
+"safe": false
+},
+{
+"name": "setExecFeeFactor",
+"offset": 105,
+"parameters": [
+{
+"name": "value",
+"type": "Integer"
+}
+],
+"returntype": "Void",
+"safe": false
+},
+{
+"name": "setFeePerByte",
+"offset": 112,
+"parameters": [
+{
+"name": "value",
+"type": "Integer"
+}
+],
+"returntype": "Void",
+"safe": false
+},
+{
+"name": "setMaxTraceableBlocks",
+"offset": 119,
+"parameters": [
+{
+"name": "value",
+"type": "Integer"
+}
+],
+"returntype": "Void",
+"safe": false
+},
+{
+"name": "setMaxValidUntilBlockIncrement",
+"offset": 126,
+"parameters": [
+{
+"name": "value",
+"type": "Integer"
+}
+],
+"returntype": "Void",
+"safe": false
+},
+{
+"name": "setMillisecondsPerBlock",
+"offset": 133,
+"parameters": [
+{
+"name": "value",
+"type": "Integer"
+}
+],
+"returntype": "Void",
+"safe": false
+},
+{
+"name": "setStoragePrice",
+"offset": 140,
+"parameters": [
+{
+"name": "value",
+"type": "Integer"
+}
+],
+"returntype": "Void",
+"safe": false
+},
+{
+"name": "setWhitelistFeeContract",
+"offset": 147,
+"parameters": [
+{
+"name": "contractHash",
+"type": "Hash160"
+},
+{
+"name": "method",
+"type": "String"
+},
+{
+"name": "argCount",
+"type": "Integer"
+},
+{
+"name": "fixedFee",
+"type": "Integer"
+}
+],
+"returntype": "Void",
+"safe": false
+},
+{
+"name": "unblockAccount",
+"offset": 154,
+"parameters": [
+{
+"name": "account",
+"type": "Hash160"
+}
+],
+"returntype": "Boolean",
+"safe": false
+}
+]
+},
+"extra": null,
+"features": {},
+"groups": [],
+"name": "PolicyContract",
+"permissions": [
+{
+"contract": "*",
+"methods": "*"
+}
+],
+"supportedstandards": [],
+"trusts": []
+},
+"nef": {
+"checksum": 2681632925,
+"compiler": "neo-core-v3.0",
+"magic": 860243278,
+"script": "EEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0A=",
+"source": "",
+"tokens": []
+},
+"updatecounter": 2
+},
+"[\"invokescripthistoric\",[5500000,\"DBQjT9cljMNddyG4Mje2ZdfszPRw+RHAHwwLZ2V0Q29udHJhY3QMFP2j+kNG6lMqJY/El92t22Q3yf3/QWJ9W1I=\"]]": {
+"exception": null,
+"gasconsumed": "202833",
+"notifications": [],
+"script": "DBQjT9cljMNddyG4Mje2ZdfszPRw+RHAHwwLZ2V0Q29udHJhY3QMFP2j+kNG6lMqJY/El92t22Q3yf3/QWJ9W1I=",
+"stack": [
+{
+"type": "Array",
+"value": [
+{
+"type": "Integer",
+"value": "29"
+},
+{
+"type": "Integer",
+"value": "11"
+},
+{
+"type": "ByteString",
+"value": "I0/XJYzDXXchuDI3tmXX7Mz0cPk="
+},
+{
+"type": "ByteString",
+"value": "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nwHlA6BxaGmhEZ5yaiICQFcFAgwMSU5WQUxJRF9QQVRIecoSuDXN9v//ecrEIXB4SmgQUdBFecoRn0oCAAAAgC4EIgpKAv///38yHgP/////AAAAAJFKAv///38yDAMAAAAAAQAAAJ9xEHIiWWoRnkoCAAAAgC4EIgpKAv///38yHgP/////AAAAAJFKAv///38yDAMAAAAAAQAAAJ9zeWvOeWrONTf4//90bBHObBDOaGrONcP+//9KaGtR0EVqSpxyRWpptSSmaCICQFcFAgwMSU5WQUxJRF9QQVRIecoSuDUQ9v//ecrEIXB5yhGfSgIAAACALgQiCkoC////fzIeA/////8AAAAAkUoC////fzIMAwAAAAABAAAAn3F4SmhpUdBFaXIiWWoRn0oCAAAAgC4EIgpKAv///38yHgP/////AAAAAJFKAv///38yDAMAAAAAAQAAAJ9zeWrOeWvONXr3//90bBHObBDOaGrONVL+//9KaGtR0EVqSp1yRWoQtySmaCICQFcAA0BXAgUMEkludmFsaWQgUGFyYW1ldGVyc3hK2ShQygAUs6skBxDbICIFeRC3JAcQ2yAiBXoQuCQHENsgIgZ7yhK4JAcQ2yAiBXwQtzUa9f//DAlGb3JiaWRkZW54Qfgn7Iw1BPX//wwVRXhjZWVkZWQgdGhlIGRlYWRsaW5lQbfDiAN8tjXh9P//e3k1+P3//3AMFkluc3VmZmljaWVudCBBbW91bnRPdXRoaMoRn0oCAAAAgC4EIgpKAv///38yHgP/////AAAAAJFKAv///38yDAMAAAAAAQAAAJ/Oerg1hvT//3sRznsQzjXX9v//cWgQzml4exDONbr3//94e2g0CBHbICICQFcJA3nKEZ9KAgAAAIAuBCIKSgL///9/Mh4D/////wAAAACRSgL///9/MgwDAAAAAAEAAACfcHpamCYcDAxJbnZhbGlkIFBhdGh5EM55aM6YNQ30//8QcSMqAQAAeWnOcnlpEZ5KAgAAAIAuBCIKSgL///9/Mh4D/////wAAAACRSgL///9/MgwDAAAAAAEAAACfznN4aRGeSgIAAACALgQiCkoC////fzIeA/////8AAAAAkUoC////fzIMAwAAAAABAAAAn850EHUQdmoMAQCL2yFrDAEAi9shtSYIbEp2RSIGbEp1RXp3B2l5yhKfSgIAAACALgQiCkoC////fzIeA/////8AAAAAkUoC////fzIMAwAAAAABAAAAn7UmP3lpEp5KAgAAAIAuBCIKSgL///9/Mh4D/////wAAAACRSgL///9/MgwDAAAAAAEAAACfzms1ZfX//0p3B0VrajVa9f//dwgLbwdubRTAHwwEc3dhcG8IQWJ9W1JFaUqccUVpaLUl2P7//0BXAwQMEkludmFsaWQgUGFyYW1ldGVyc3gQtyQHENsgIgV5ELgkBxDbICIGesoSuCQHENsgIgV7ELc1mvL//0E5U248cAwJRm9yYmlkZGVuaDcBAAuYNX7y//8MFUV4Y2VlZGVkIHRoZSBkZWFkbGluZUG3w4gDe7Y1W/L//3p4NXL7//9xDBZJbnN1ZmZpY2llbnQgQW1vdW50T3V0aWnKEZ9KAgAAAIAuBCIKSgL///9/Mh4D/////wAAAACRSgL///9/MgwDAAAAAAEAAACfznm4NQDy//96Ec56EM41UfT//3JpEM5qaHoQzjUr9///aHppNYL9//8R2yAiAkBXAgUMEkludmFsaWQgUGFyYW1ldGVyc3hK2ShQygAUs6skBxDbICIFeRC3JAcQ2yAiBXoQuCQHENsgIgZ7yhK4JAcQ2yAiBXwQtzWK8f//DAlGb3JiaWRkZW54Qfgn7Iw1dPH//wwVRXhjZWVkZWQgdGhlIGRlYWRsaW5lQbfDiAN8tjVR8f//e3k1Jfv//3AMEkV4Y2Vzc2l2ZSBBbW91bnRJbmgQznq2NSvx//97Ec57EM41fPP//3FoEM5peHsQzjVf9P//eHtoNa38//8R2yAiAkBXAwQMEkludmFsaWQgUGFyYW1ldGVyc3gQtyQHENsgIgV5ELgkBxDbICIGesoSuCQHENsgIgV7ELc1xvD//0E5U248cAwJRm9yYmlkZGVuaDcBAAuYNarw//8MFUV4Y2VlZGVkIHRoZSBkZWFkbGluZUG3w4gDe7Y1h/D//3p4NVv6//9xDBJFeGNlc3NpdmUgQW1vdW50SW5pEM55tjVh8P//ehHOehDONbLy//9yaRDOamh6EM41jPX//2h6aTXj+///EdsgIgJAVwACeXhBm/ZnzkHmPxiEQFcAAnnbKHhBm/ZnzkHmPxiEQNsoQFcAAnnbKHhBm/ZnzkHmPxiEQEHmPxiEQFYDDBS930CY+HjJ+zPAP882gqYEPNU1hmAMFPxuClgtm37uJNG+4OuCeQ1hIC3KYQwUKP4QBRwkiNfyq3C1O7U/zQ3NkuRiQBkb8Ks="
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "RmxhbWluZ29Td2FwUm91dGVy"
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Map",
+"value": []
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dmVyaWZ5"
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "60"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0QWRtaW4="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "20"
+},
+{
+"type": "Integer",
+"value": "74"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2V0QWRtaW4="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWRtaW4="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "152"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dXBkYXRl"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "bmVmRmlsZQ=="
+},
+{
+"type": "Integer",
+"value": "18"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "bWFuaWZlc3Q="
+},
+{
+"type": "Integer",
+"value": "19"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "284"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWRkTGlxdWlkaXR5"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2VuZGVy"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5B"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5C"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50QURlc2lyZWQ="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50QkRlc2lyZWQ="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50QU1pbg=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50Qk1pbg=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGVhZExpbmU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "32"
+},
+{
+"type": "Integer",
+"value": "324"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWRkTGlxdWlkaXR5"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5B"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5C"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50QURlc2lyZWQ="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50QkRlc2lyZWQ="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50QU1pbg=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50Qk1pbg=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGVhZExpbmU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "32"
+},
+{
+"type": "Integer",
+"value": "1191"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cmVtb3ZlTGlxdWlkaXR5"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2VuZGVy"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5B"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5C"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "bGlxdWlkaXR5"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50QU1pbg=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50Qk1pbg=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGVhZExpbmU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "32"
+},
+{
+"type": "Integer",
+"value": "1804"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cmVtb3ZlTGlxdWlkaXR5"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5B"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5C"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "bGlxdWlkaXR5"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50QU1pbg=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50Qk1pbg=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGVhZExpbmU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "32"
+},
+{
+"type": "Integer",
+"value": "2107"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cXVvdGU="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50QQ=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cmVzZXJ2ZUE="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cmVzZXJ2ZUI="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "1017"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0QW1vdW50T3V0"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50SW4="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cmVzZXJ2ZUlu"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cmVzZXJ2ZU91dA=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "2420"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0QW1vdW50SW4="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50T3V0"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cmVzZXJ2ZUlu"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cmVzZXJ2ZU91dA=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "2496"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0QW1vdW50c091dA=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50SW4="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cGF0aHM="
+},
+{
+"type": "Integer",
+"value": "32"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "32"
+},
+{
+"type": "Integer",
+"value": "2573"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0QW1vdW50c0lu"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50T3V0"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cGF0aHM="
+},
+{
+"type": "Integer",
+"value": "32"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "32"
+},
+{
+"type": "Integer",
+"value": "2762"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0UmVzZXJ2ZXM="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5B"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5C"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "32"
+},
+{
+"type": "Integer",
+"value": "729"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "b25ORVAxN1BheW1lbnQ="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2VuZGVy"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50SW4="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGF0YQ=="
+},
+{
+"type": "Integer",
+"value": "0"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "2951"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c3dhcFRva2VuSW5Gb3JUb2tlbk91dA=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2VuZGVy"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50SW4="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50T3V0TWlu"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cGF0aHM="
+},
+{
+"type": "Integer",
+"value": "32"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGVhZExpbmU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "2955"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c3dhcFRva2VuSW5Gb3JUb2tlbk91dA=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50SW4="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50T3V0TWlu"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cGF0aHM="
+},
+{
+"type": "Integer",
+"value": "32"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGVhZExpbmU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "3612"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c3dhcFRva2VuT3V0Rm9yVG9rZW5Jbg=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2VuZGVy"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50T3V0"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50SW5NYXg="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cGF0aHM="
+},
+{
+"type": "Integer",
+"value": "32"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGVhZExpbmU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "3867"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c3dhcFRva2VuT3V0Rm9yVG9rZW5Jbg=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50T3V0"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50SW5NYXg="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cGF0aHM="
+},
+{
+"type": "Integer",
+"value": "32"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGVhZExpbmU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "4080"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0RXhjaGFuZ2VQYWlyV2l0aEFzc2VydA=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5B"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG9rZW5C"
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "20"
+},
+{
+"type": "Integer",
+"value": "843"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "X2luaXRpYWxpemU="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "4343"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+}
+]
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "RmF1bHQ="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "bWVzc2FnZQ=="
+},
+{
+"type": "Integer",
+"value": "19"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cGFyYXM="
+},
+{
+"type": "Integer",
+"value": "32"
+}
+]
+}
+]
+}
+]
+}
+]
+}
+]
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "Any"
+},
+{
+"type": "Any"
+}
+]
+}
+]
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "ByteString",
+"value": "eyJBdXRob3IiOiJGbGFtaW5nbyBGaW5hbmNlIiwiRW1haWwiOiJkZXZlbG9wZXJAZmxhbWluZ28uZmluYW5jZSIsIkRlc2NyaXB0aW9uIjoiVGhpcyBpcyBhIEZsYW1pbmdvIENvbnRyYWN0In0="
+}
+]
+}
+]
+}
+],
+"state": "HALT"
+},
+"[\"invokescripthistoric\",[5500000,\"DBQqTJpNQCJniwPvG74INPlmRg3ESBHAHwwLZ2V0Q29udHJhY3QMFP2j+kNG6lMqJY/El92t22Q3yf3/QWJ9W1I=\"]]": {
+"exception": null,
+"gasconsumed": "202833",
+"notifications": [],
+"script": "DBQqTJpNQCJniwPvG74INPlmRg3ESBHAHwwLZ2V0Q29udHJhY3QMFP2j+kNG6lMqJY/El92t22Q3yf3/QWJ9W1I=",
+"stack": [
+{
+"type": "Array",
+"value": [
+{
+"type": "Integer",
+"value": "12"
+},
+{
+"type": "Integer",
+"value": "1"
+},
+{
+"type": "ByteString",
+"value": "KkyaTUAiZ4sD7xu+CDT5ZkYNxEg="
+},
+{
+"type": "ByteString",
+"value": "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"
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "QnVyZ2VyTkVP"
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Map",
+"value": []
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "ByteString",
+"value": "TkVQLTE3"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c3ltYm9s"
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "19"
+},
+{
+"type": "Integer",
+"value": "2254"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGVjaW1hbHM="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "2269"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG90YWxTdXBwbHk="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "40"
+},
+{
+"type": "Boolean",
+"value": true
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YmFsYW5jZU9m"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "b3duZXI="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "85"
+},
+{
+"type": "Boolean",
+"value": true
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "b3duZXI="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "20"
+},
+{
+"type": "Integer",
+"value": "840"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWdlbnQ="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "aQ=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "20"
+},
+{
+"type": "Integer",
+"value": "867"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c3RyYXRlZ2lzdA=="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "20"
+},
+{
+"type": "Integer",
+"value": "930"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Y2FuZGlkYXRl"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dGFyZ2V0"
+},
+{
+"type": "Integer",
+"value": "22"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "18"
+},
+{
+"type": "Integer",
+"value": "957"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cmV3YXJk"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWNjb3VudA=="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "990"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "clBT"
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "1236"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "b25ORVAxN1BheW1lbnQ="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZnJvbQ=="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGF0YQ=="
+},
+{
+"type": "Integer",
+"value": "0"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "1260"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dHJhbnNmZXI="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZnJvbQ=="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG8="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGF0YQ=="
+},
+{
+"type": "Integer",
+"value": "0"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "1794"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c3luY0FjY291bnQ="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWNjb3VudA=="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "1039"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dHJpZ1ZvdGU="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "aQ=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dGFyZ2V0"
+},
+{
+"type": "Integer",
+"value": "22"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "1828"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dHJpZ1RyYW5zZmVy"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "aQ=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ag=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "1900"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2V0T3duZXI="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "b3duZXI="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "1947"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2V0QWdlbnQ="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "aQ=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWdlbnQ="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "1984"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2V0U3RyYXRlZ2lzdA=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c3RyYXRlZ2lzdA=="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "2047"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWxsb3dDYW5kaWRhdGU="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dGFyZ2V0"
+},
+{
+"type": "Integer",
+"value": "22"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "2078"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZGlzYWxsb3dDYW5kaWRhdGU="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dGFyZ2V0"
+},
+{
+"type": "Integer",
+"value": "22"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "2126"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dXBkYXRl"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "bmVmRmlsZQ=="
+},
+{
+"type": "Integer",
+"value": "18"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "bWFuaWZlc3Q="
+},
+{
+"type": "Integer",
+"value": "19"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "2172"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "cGlrYQ=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "2197"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "X2luaXRpYWxpemU="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "2228"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+}
+]
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "VHJhbnNmZXI="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "ZnJvbQ=="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dG8="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YW1vdW50"
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+}
+]
+}
+]
+}
+]
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "Any"
+},
+{
+"type": "Any"
+}
+]
+}
+]
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "ByteString",
+"value": "eyJBdXRob3IiOiJORU9CVVJHRVIiLCJFbWFpbCI6ImRldmVsb3BlckBuZW8ub3JnIiwiRGVzY3JpcHRpb24iOiJOZW9CdXJnZXIgQ29yZSBDb250cmFjdCJ9"
+}
+]
+}
+]
+}
+],
+"state": "HALT"
+},
+"[\"invokescripthistoric\",[5500000,\"DBR7xoHAofcdVDRXtou6jV+f3U5ezBHAHwwLZ2V0Q29udHJhY3QMFP2j+kNG6lMqJY/El92t22Q3yf3/QWJ9W1I=\"]]": {
+"exception": null,
+"gasconsumed": "202833",
+"notifications": [],
+"script": "DBR7xoHAofcdVDRXtou6jV+f3U5ezBHAHwwLZ2V0Q29udHJhY3QMFP2j+kNG6lMqJY/El92t22Q3yf3/QWJ9W1I=",
+"stack": [
+{
+"type": "Array",
+"value": [
+{
+"type": "Integer",
+"value": "-7"
+},
+{
+"type": "Integer",
+"value": "0"
+},
+{
+"type": "ByteString",
+"value": "e8aBwKH3HVQ0V7aLuo1fn91OXsw="
+},
+{
+"type": "ByteString",
+"value": "TkVGM25lby1jb3JlLXYzLjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE0QQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQBBBGvd7Z0AQQRr3e2dAEEEa93tnQEgROUE="
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "UG9saWN5Q29udHJhY3Q="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Map",
+"value": []
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YmxvY2tBY2NvdW50"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWNjb3VudA=="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "0"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0QXR0cmlidXRlRmVl"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YXR0cmlidXRlVHlwZQ=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "7"
+},
+{
+"type": "Boolean",
+"value": true
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0RXhlY0ZlZUZhY3Rvcg=="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "14"
+},
+{
+"type": "Boolean",
+"value": true
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0RmVlUGVyQnl0ZQ=="
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "21"
+},
+{
+"type": "Boolean",
+"value": true
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "Z2V0U3RvcmFnZVByaWNl"
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "Integer",
+"value": "17"
+},
+{
+"type": "Integer",
+"value": "28"
+},
+{
+"type": "Boolean",
+"value": true
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "aXNCbG9ja2Vk"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWNjb3VudA=="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "35"
+},
+{
+"type": "Boolean",
+"value": true
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2V0QXR0cmlidXRlRmVl"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YXR0cmlidXRlVHlwZQ=="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dmFsdWU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "42"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2V0RXhlY0ZlZUZhY3Rvcg=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dmFsdWU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "49"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2V0RmVlUGVyQnl0ZQ=="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dmFsdWU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "56"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "c2V0U3RvcmFnZVByaWNl"
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dmFsdWU="
+},
+{
+"type": "Integer",
+"value": "17"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "255"
+},
+{
+"type": "Integer",
+"value": "63"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+},
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "dW5ibG9ja0FjY291bnQ="
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "ByteString",
+"value": "YWNjb3VudA=="
+},
+{
+"type": "Integer",
+"value": "20"
+}
+]
+}
+]
+},
+{
+"type": "Integer",
+"value": "16"
+},
+{
+"type": "Integer",
+"value": "70"
+},
+{
+"type": "Boolean",
+"value": false
+}
+]
+}
+]
+},
+{
+"type": "Array",
+"value": []
+}
+]
+},
+{
+"type": "Array",
+"value": [
+{
+"type": "Struct",
+"value": [
+{
+"type": "Any"
+},
+{
+"type": "Any"
+}
+]
+}
+]
+},
+{
+"type": "Array",
+"value": []
+},
+{
+"type": "ByteString",
+"value": "bnVsbA=="
+}
+]
+}
+]
+}
+],
+"state": "HALT"
+}
+}
