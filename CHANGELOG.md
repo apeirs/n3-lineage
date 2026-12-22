@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 (2026-12-22)
+
+- Knows `TemporaryStorage`, the native contract the Huyao hardfork adds: its upgrade path prints "native (hardforks)"
+  instead of "none". A new test derives every native contract's hash from its name.
+
 ## 0.4.0 (2026-12-21)
 
 - New `lock` and `verify`: pin the contracts your dApp calls (full manifest + NEF in `n3-lineage.lock`, or the

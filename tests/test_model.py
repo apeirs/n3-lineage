@@ -1,9 +1,11 @@
 import base64
+import hashlib
 import unittest
 
 from helpers import FLM, ROUTER, build, load_json, replay
 from n3lineage.lineage import states_at
 from n3lineage.model import (
+    NATIVE_CONTRACTS,
     ContractState,
     DecodeError,
     decode_stack,
@@ -15,6 +17,15 @@ from n3lineage.model import (
     parse_nef,
     serialize_nef,
 )
+
+
+class NativeNames(unittest.TestCase):
+    def test_native_hashes_follow_from_their_names(self):
+        for want, name in NATIVE_CONTRACTS.items():
+            script = b"\x38\x0c\x14" + bytes(20) + b"\x10\x0c" + bytes([len(name)]) + name.encode()
+            got = hashlib.new("ripemd160", hashlib.sha256(script).digest()).digest()
+            self.assertEqual(hash_to_hex(got), want, name)
+        self.assertIn("TemporaryStorage", NATIVE_CONTRACTS.values())
 
 
 class NefTests(unittest.TestCase):
