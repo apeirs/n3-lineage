@@ -30,6 +30,7 @@ NATIVE_CONTRACTS = {
     "0xfe924b7cfe89ddd271abaf7210a80a7e11178758": "OracleContract",
     "0xc1e14f19c3e60d0b9244d06dd7ba9b113135ec3b": "Notary",
     "0x156326f25b1b5d839a4d326aeaa75383c9563ac1": "Treasury",
+    "0x93463501fc72d6a55ba38ead9c8b1ae91b15c2bb": "TemporaryStorage",  # from Huyao
 }
 
 PARAM_TYPES = {
