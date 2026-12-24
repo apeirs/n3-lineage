@@ -24,6 +24,7 @@ from .model import (
     invoke_script_call,
     invoke_script_get_contract,
     normalize_hash,
+    serialize_nef,
 )
 from .rpc import RpcError
 
@@ -44,6 +45,7 @@ class Version:
     trigger: str | None = None  # "Application" or "OnPersist"
     hardfork: str | None = None
     steps: int = 1  # >1 if several updates landed in one block
+    note: str | None = None  # what the node's answers leave open about this version
 
     def as_dict(self) -> dict[str, Any]:
         d = {k: v for k, v in self.__dict__.items() if k != "state"}
@@ -65,6 +67,7 @@ class History:
     tip: int
     versions: list[Version] = field(default_factory=list)
     rpc_calls: int = 0
+    live_counter: int | None = None  # updatecounter of the current state
 
 
 Progress = Callable[[str], None]
@@ -78,6 +81,32 @@ def stderr_progress(msg: str) -> None:
     print(f"  .. {msg}", file=sys.stderr, flush=True)
 
 
+def _top(r: Any, height: int, what: str) -> dict[str, Any]:
+    """The stack item a historic call returned; RpcError if it faulted or the node sent no result."""
+    if not isinstance(r, dict) or r.get("state") != "HALT":
+        raise RpcError(f"{what} at {height} faulted: {r.get('exception') if isinstance(r, dict) else r}")
+    if not r.get("stack"):
+        raise RpcError(f"{what} at {height}: the node sent an empty result stack")
+    return r["stack"][0]
+
+
+def live_state(rpc: Any, contract: str) -> ContractState:
+    """Current state from getcontractstate; the NEF must match its own checksum, so a cut script is not used."""
+    res = rpc.call("getcontractstate", [contract])
+    missing = [k for k in ("id", "updatecounter", "hash", "nef", "manifest") if not isinstance(res, dict) or res.get(k) is None]
+    if missing:
+        raise RpcError(f"getcontractstate {contract}: the answer lacks {', '.join(missing)}")
+    st = ContractState.from_rpc(res)
+    try:
+        intact = int.from_bytes(serialize_nef(st.nef)[-4:], "little") == st.nef["checksum"]
+    except (KeyError, TypeError, ValueError):
+        intact = False
+    if not intact:
+        raise RpcError(f"getcontractstate {contract}: the NEF does not match its checksum, so part of it is missing or "
+                       "altered; use another --rpc")
+    return st
+
+
 def counters_at(rpc: Any, contract: str, heights: list[int]) -> dict[int, int | None]:
     """updatecounter of `contract` at each height (None = not deployed yet / destroyed)."""
     script = invoke_script_get_contract(contract, counter_only=True)
@@ -86,9 +115,7 @@ def counters_at(rpc: Any, contract: str, heights: list[int]) -> dict[int, int | 
     for h, r in zip(heights, res):
         if isinstance(r, RpcError):
             raise _historic(r)
-        if r.get("state") != "HALT":
-            raise RpcError(f"historic call at {h} faulted: {r.get('exception')}")
-        out[h] = decode_stack(r["stack"][0])
+        out[h] = decode_stack(_top(r, h, "historic call"))
     return out
 
 
@@ -97,9 +124,7 @@ def state_at(rpc: Any, contract: str, height: int) -> ContractState | None:
         r = rpc.call("invokescripthistoric", [height, invoke_script_get_contract(contract)])
     except RpcError as exc:
         raise _historic(exc) from exc
-    if r.get("state") != "HALT":
-        raise RpcError(f"historic getContract at {height} faulted: {r.get('exception')}")
-    return ContractState.from_stack(r["stack"][0], height)
+    return ContractState.from_stack(_top(r, height, "historic getContract"), height)
 
 
 def states_at(rpc: Any, contract: str, heights: list[int]) -> dict[int, ContractState | None]:
@@ -111,7 +136,7 @@ def states_at(rpc: Any, contract: str, heights: list[int]) -> dict[int, Contract
         for h, r in zip(chunk, rpc.batch([("invokescripthistoric", [h, script]) for h in chunk])):
             if isinstance(r, RpcError):
                 raise _historic(r)
-            out[h] = ContractState.from_stack(r["stack"][0], h)
+            out[h] = ContractState.from_stack(_top(r, h, "historic getContract"), h)
     return out
 
 
@@ -134,7 +159,8 @@ def _historic(err: RpcError) -> RpcError:
 def probe_at(rpc: Any, contract: str, method: str, heights: list[int]) -> dict[int, Any]:
     """Result of `contract.method()` (no arguments) after each height.
 
-    A call that FAULTs (contract not deployed yet, method missing) reads as None.
+    A call that FAULTs (contract not deployed yet, method missing) reads as None. A call that HALTs always leaves a
+    value (Null for a void method), so an empty stack there is a missing answer, not a value: RpcError.
     """
     script = invoke_script_call(contract, method)
     res = rpc.batch([("invokescripthistoric", [h, script]) for h in heights])
@@ -142,7 +168,7 @@ def probe_at(rpc: Any, contract: str, method: str, heights: list[int]) -> dict[i
     for h, r in zip(heights, res):
         if isinstance(r, RpcError):
             raise _historic(r)
-        out[h] = decode_stack(r["stack"][0]) if r.get("state") == "HALT" and r.get("stack") else None
+        out[h] = None if isinstance(r, dict) and r.get("state") == "FAULT" else decode_stack(_top(r, h, f"{method}()"))
     return out
 
 
@@ -243,11 +269,23 @@ def _hardfork_at(hardforks: list[dict[str, Any]], height: int) -> str | None:
     return None
 
 
+def _executions(log: Any) -> list[dict[str, Any]]:
+    """The executions of an application log; empty when the node sent none (every real log has at least one)."""
+    return (log.get("executions") or []) if isinstance(log, dict) else []
+
+
+def _block(rpc: Any, height: int) -> dict[str, Any]:
+    block = rpc.call("getblock", [height, 1])
+    if not isinstance(block, dict) or "tx" not in block or "hash" not in block:
+        raise RpcError(f"getblock {height}: the node sent no block with a transaction list")
+    return block
+
+
 def _lifecycle_hits(log: dict[str, Any], contract_le: bytes) -> list[tuple[str, str]]:
     """(eventname, trigger) for ContractManagement Deploy/Update/Destroy notifications about the contract."""
     hits = []
-    for ex in log.get("executions", []):
-        for n in ex.get("notifications", []):
+    for ex in _executions(log):
+        for n in ex.get("notifications") or []:
             if n.get("contract") != CONTRACT_MANAGEMENT or n.get("eventname") not in LIFECYCLE_EVENTS:
                 continue
             try:
@@ -262,9 +300,9 @@ def _lifecycle_hits(log: dict[str, Any], contract_le: bytes) -> list[tuple[str, 
 def locate(rpc: Any, contract: str, height: int) -> dict[str, Any]:
     """Find the tx (or OnPersist step) in `height` that emitted the contract's Deploy/Update event."""
     contract_le = bytes.fromhex(contract[2:])[::-1]
-    block = rpc.call("getblock", [height, 1])
+    block = _block(rpc, height)
     info: dict[str, Any] = {"time_ms": block.get("time")}
-    txs = block.get("tx", [])
+    txs = block["tx"]
     # Transactions whose script mentions the contract hash are the likely ones; check them first.
     ordered = sorted(txs, key=lambda t: contract_le not in base64.b64decode(t.get("script", "")))
     for tx in ordered:
@@ -292,12 +330,17 @@ def build_history(
     with_states: bool = True,
     progress: Progress = _quiet,
 ) -> History:
-    """Full lineage of a contract: one Version per deploy/update, oldest first."""
+    """Full lineage of a contract: one Version per deploy/update, oldest first.
+
+    Raises RpcError when the node's old state is visibly incomplete: the oldest state it shows is not the deploy, its
+    newest counter is behind the current contract state, or a version it counts has no state.
+    """
+    live = live_state(rpc, contract)  # before the tip, so the counter at the tip cannot be older
+    to_tip = tip is None
     if tip is None:
         tip = rpc.call("getblockcount") - 1
-    live = rpc.call("getcontractstate", [contract])
-    contract = normalize_hash(live["hash"])
-    hist = History(contract=contract, name=live["manifest"]["name"], tip=tip)
+    contract = normalize_hash(live.hash)
+    hist = History(contract=contract, name=live.manifest["name"], tip=tip, live_counter=live.updatecounter)
     hardforks = rpc.call("getversion").get("protocol", {}).get("hardforks", [])
 
     def pinpoint(a: int, b: int) -> int:
@@ -308,6 +351,11 @@ def build_history(
 
     changes = find_changes(rpc, contract, 0, tip, progress, pinpoint)
     genesis = counters_at(rpc, contract, [0])[0]
+    last = changes[-1][2] if changes else genesis
+    if to_tip and (last is None or last < live.updatecounter):
+        shown = "no such contract" if last is None else f"v{last}"
+        raise RpcError(f"the node's old state shows {shown} at block {tip:,}, but the contract is at "
+                       f"v{live.updatecounter} now: updates would be missing (try again or use another --rpc)")
     if genesis is not None:  # native contract present since genesis
         hist.versions.append(Version(counter=genesis, height=0, kind="genesis", trigger="OnPersist"))
     for h, before, after in changes:
@@ -332,6 +380,20 @@ def build_history(
         v.txid = info.get("txid")
         v.sender = info.get("sender")
         v.trigger = info.get("trigger")
+        if v.kind == "deploy" and v.counter > 0 or v.steps > 1:
+            # Several steps in one block are possible; the block's events tell them from missing old state.
+            block = explain_block(rpc, contract, v.height)
+            names = [e for t in block["txs"] for e in t["lifecycle"]] + block["persist"]
+            if v.kind == "deploy" and "Deploy" not in names:
+                raise RpcError(f"the node's oldest state of the contract is v{v.counter} at block {v.height:,}, and that "
+                               "block has no Deploy event: the node has no older state, so the deploy and earlier "
+                               "updates would be missing (use a --rpc that keeps all old state)")
+            want = v.counter if v.kind == "deploy" else v.steps
+            if names.count("Update") != want:
+                v.note = (f"the counter went up by {want} here, but the block's logs show {names.count('Update')} Update "
+                          "event(s): a version may be missing")
+        elif v.trigger is None:
+            v.note = "no matching event in the block's application logs, so its transaction is unknown"
 
     if with_states:
         progress("reading the contract state of every version")
@@ -339,6 +401,10 @@ def build_history(
         states = states_at(rpc, contract, heights)
         for v in hist.versions:
             v.state = states.get(v.height)
+            if v.kind != "destroy" and (v.state is None or v.state.updatecounter != v.counter):
+                got = "no contract" if v.state is None else f"v{v.state.updatecounter}"
+                raise RpcError(f"the node counts v{v.counter} at block {v.height:,} but its state there shows {got}: "
+                               "what changed cannot be shown (use another --rpc)")
     hist.rpc_calls = getattr(rpc, "calls", 0)
     return hist
 
@@ -360,6 +426,8 @@ __all__ = [
     "counters_at",
     "find_changes",
     "hash_to_hex",
+    "live_state",
+    "bytes_text",
     "locate",
     "explain_block",
     "probe_at",
@@ -373,26 +441,36 @@ __all__ = [
 def explain_block(rpc: Any, contract: str, height: int) -> dict[str, Any]:
     """What the contract did in block `height`: per transaction, its notifications and any lifecycle event."""
     contract_le = bytes.fromhex(contract[2:])[::-1]
-    block = rpc.call("getblock", [height, 1])
-    txs = block.get("tx", [])
+    block = _block(rpc, height)
+    txs = block["tx"]
     logs = rpc.batch([("getapplicationlog", [t["hash"]]) for t in txs]) if txs else []
-    out: dict[str, Any] = {"time_ms": block.get("time"), "txs": [], "persist": []}
+    # "unread" counts the application logs the node did not give: what they hold is unknown.
+    out: dict[str, Any] = {"time_ms": block.get("time"), "txs": [], "persist": [], "unread": 0, "logs": len(txs) + 1}
     for tx, log in zip(txs, logs):
-        if isinstance(log, RpcError):
+        if not _executions(log):
+            out["unread"] += 1
             continue
         events = []
-        for ex in log.get("executions", []):
-            for n in ex.get("notifications", []):
+        for ex in _executions(log):
+            for n in ex.get("notifications") or []:
                 if n.get("contract") == contract:
                     events.append(_event_text(n))
         life = [name for name, _t in _lifecycle_hits(log, contract_le)]
         if events or life:
             out["txs"].append({"txid": tx["hash"], "sender": tx.get("sender"), "events": events, "lifecycle": life})
     try:
-        out["persist"] = [name for name, _t in _lifecycle_hits(rpc.call("getapplicationlog", [block["hash"]]), contract_le)]
+        blog = rpc.call("getapplicationlog", [block["hash"]])
     except RpcError:
-        pass
+        blog = {}
+    out["persist"] = [name for name, _t in _lifecycle_hits(blog, contract_le)]
+    out["unread"] += not _executions(blog)
     return out
+
+
+def bytes_text(v: bytes) -> str:
+    """Printable ASCII as text, anything else as hex."""
+    text = v.decode("ascii", "replace")
+    return text if v.isascii() and text.isprintable() else v.hex()
 
 
 def _event_text(n: dict[str, Any]) -> str:
@@ -404,7 +482,7 @@ def _event_text(n: dict[str, Any]) -> str:
         if v is None:
             return "null"
         if isinstance(v, bytes):
-            return address_of(v) if len(v) == 20 else (v.decode() if v.isascii() and v.isprintable() else v.hex())
+            return address_of(v) if len(v) == 20 else bytes_text(v)
         return f"{v:,}" if isinstance(v, int) and not isinstance(v, bool) else str(v)
 
     try:

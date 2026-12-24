@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: apeirs/n3-lineage@v0.4.2
+      - uses: apeirs/n3-lineage@v0.4.3
         with:
           lockfile: n3-lineage.lock     # default; `rpc:` takes your own node URLs
           second-rpc: https://rpc10.n3.nspcc.ru:10331   # optional: fail (exit 5) if the node lags behind this one
@@ -400,8 +400,14 @@ Run on mainnet on 2026-12-12 against NeoGo 0.124.0 (`mainnet1.neo.coz.io`, `rpc1
 
 - History needs a node that serves `invokescripthistoric`, a NeoGo extension that needs the node to keep old
   state (`KeepOnlyLatestState: false`, the default). The COZ public mainnet and testnet nodes do. C# neo-cli
-  nodes do not have this method; see the table below.
+  nodes do not have this method; see the table above.
 - `probe` finds changes by bisection; see above for the change-and-change-back case it cannot see.
+- The answers come from the node you ask and carry no proof. Gaps that contradict something else the node says stop
+  the command with exit 2 (a version without its state, an oldest state that is not the deploy, a newest counter behind
+  the current contract, a NEF that does not match its checksum) or are named in the output (a transaction, an event or
+  an application log that was not found, a counter that jumps by more than the block's Update events). A manifest has no
+  checksum: if a node leaves out a method, an event or a permission, no command here can see it. Compare with a second
+  node (`--rpc`) when that matters. The same holds for a node that serves an old counter consistently up to `--until`.
 - NeoGo 0.123 returns HTTP 502 for every historic call at mainnet block 7,299,999 (the block before the Echidna
   hardfork). The bisection routes around unanswerable heights and finds the block from the application logs
   instead.
