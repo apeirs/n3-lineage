@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: apeirs/n3-lineage@v0.4.1
+      - uses: apeirs/n3-lineage@v0.4.2
         with:
           lockfile: n3-lineage.lock     # default; `rpc:` takes your own node URLs
           second-rpc: https://rpc10.n3.nspcc.ru:10331   # optional: fail (exit 5) if the node lags behind this one

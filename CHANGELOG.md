@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 (2026-12-24)
+
+- C# nodes on neo-cli 3.11.6 refuse JSON-RPC batches of more than 10 requests, so commands that send larger batches
+  stop with "batch refused" there. The batch is now sent again in the size the node names. NeoGo nodes are not
+  affected.
+
 ## 0.4.1 (2026-12-22)
 
 - Knows `TemporaryStorage`, the native contract the Huyao hardfork adds: its upgrade path prints "native (hardforks)"
