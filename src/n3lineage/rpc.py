@@ -8,6 +8,7 @@ mainnet.
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -36,6 +37,12 @@ class RpcError(Exception):
 
 def _key(method: str, params: Sequence[Any]) -> str:
     return json.dumps([method, list(params)], sort_keys=True, separators=(",", ":"))
+
+
+def _batch_limit(error: Any) -> int | None:
+    """The batch size a C# node allows, from its refusal of a larger one (neo-cli 3.11.6 allows 10)."""
+    m = re.search(r"Batch size exceeds the maximum of (\d+)", json.dumps(error))
+    return int(m.group(1)) if m else None
 
 
 class Rpc:
@@ -100,14 +107,20 @@ class Rpc:
     def batch(self, requests: Sequence[tuple[str, Sequence[Any]]]) -> list[Any]:
         """Run many calls in as few round trips as possible. Errors become RpcError objects in the list."""
         results: list[Any] = []
-        for start in range(0, len(requests), MAX_BATCH):
-            chunk = requests[start : start + MAX_BATCH]
+        start, size = 0, MAX_BATCH
+        while start < len(requests):
+            chunk = requests[start : start + size]
             body = [
                 {"jsonrpc": "2.0", "id": i, "method": m, "params": list(p)} for i, (m, p) in enumerate(chunk)
             ]
             out = self._post(body)
             if isinstance(out, dict):  # some nodes answer a batch with a single error object
+                limit = _batch_limit(out.get("error"))
+                if limit and limit < len(chunk):
+                    size = limit
+                    continue
                 raise RpcError(f"batch refused: {out.get('error')}")
+            start += len(chunk)
             by_id = {r.get("id"): r for r in out}
             for i, (m, _p) in enumerate(chunk):
                 r = by_id.get(i)
