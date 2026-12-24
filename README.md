@@ -52,6 +52,10 @@ $ echo $?
 3
 ```
 
+Since the Huyao hardfork (block 15,990,000) the same command shows PolicyContract at `v0 -> v3`: on 2026-12-24 it added
+the line `v3 at block 15,990,000  2026-12-24 17:50Z  OnPersist (hardfork Huyao)` and counted 21 info changes instead
+of 16. A lock file that pinned a native contract before that block reports it as updated until you re-pin.
+
 BurgerNEO's update changed the code of `onNEP17Payment` (what runs when tokens are sent to it) and added two
 methods; the router runs the same code as in December 2022. Each change line is graded `breaking` (callers can FAULT: a removed or
 re-typed method, a lost `safe` flag), `risk` (new call permissions or trusts, new external calls) or `info`; see
@@ -187,12 +191,13 @@ v10   update   block  13,472,537  2026-09-23 15:22Z  tx 0x33bda9cd..6440  by NQF
 The router's `history` takes 56 HTTP round trips against `mainnet1-5.neo.coz.io`, 22 to 35 seconds depending on node load (orbit: about a minute). Add `--json` for machine
 output (`--json --full` adds every manifest and NEF header), `-v` to print the build line for every version.
 
-Native contracts work too (they change at hardforks, in the block's OnPersist step, not in a transaction):
+Native contracts work too (they change at hardforks, in the block's OnPersist step, not in a transaction). This one
+was read on 2026-12-24:
 
 ```
 $ n3-lineage history PolicyContract
-PolicyContract  0xcc5e4edd9f5f8dba8bb65734541df7a1c081c67b  (mainnet, read at block 14,829,539)
-2 update(s) since genesis
+PolicyContract  0xcc5e4edd9f5f8dba8bb65734541df7a1c081c67b  (mainnet, read at block 15,993,929)
+3 update(s) since genesis
 
 v0    genesis  block           0  -  OnPersist
       compiler 'neo-core-v3.0', script sha256 4adc3083aae379c4.., 11 methods, upgrade path: native (hardforks)
@@ -215,6 +220,13 @@ v2    update   block   8,800,000  2026-02-03 17:07Z  OnPersist (hardfork Faun)
       info      events        added event RecoveredFund(Hash160 account)
       info      events        added event WhitelistFeeChanged(Hash160 contract, String method, Integer argCount, Any fee)
       info      nef           script changed: 119 -> 161 bytes (+42), sha256 289601f31a12.. -> 097eb920d8e9..
+v3    update   block  15,990,000  2026-12-24 17:50Z  OnPersist (hardfork Huyao)
+      info      methods       added activateHardfork(String hardfork, Integer activationDelay) -> Void
+      info      methods       added getHardforkActivationHeight(String hardfork) -> Integer [safe]
+      info      methods       added getTemporaryStorageMaxTTL() -> Integer [safe]
+      info      methods       added setTemporaryStorageMaxTTL(Integer value) -> Void
+      info      events        added event HardforkActivationScheduled(String hardfork, Integer activationHeight)
+      info      nef           script changed: 161 -> 189 bytes (+28), sha256 097eb920d8e9.. -> 9666d8b1d01b..
 ```
 
 A contract can be named by hash, by id (`n3-lineage history 29`) or, for native contracts, by name.
