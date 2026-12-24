@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.3 (2026-12-24)
 
 Answers with data missing or cut off, found by removing one item at a time from recorded mainnet answers:
 
