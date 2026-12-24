@@ -13,7 +13,7 @@ from __future__ import annotations
 import base64
 import sys
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 from .model import (
     CONTRACT_MANAGEMENT,
@@ -210,6 +210,7 @@ def find_changes(
     pinpoint: Callable[[int, int], int] | None = None,
     read: Callable | None = None,
     limit: int | None = None,
+    skip: Iterable[int] = (),
 ) -> list[tuple[int, Any, Any]]:
     """Every height h in (lo, hi] where the counter differs from h-1, as (h, before, after).
 
@@ -218,13 +219,14 @@ def find_changes(
     cannot answer for any height inside an interval, `pinpoint(a, b)` decides
     which block in (a, b] holds the change (default: b). `read(rpc, contract,
     heights)` replaces the updatecounter reader (see `probe_at`); `limit` raises
-    TooManyChanges when more intervals than that are open at once.
+    TooManyChanges when more intervals than that are open at once. Heights in `skip`
+    are treated as unanswerable without asking (see `before_hardforks`).
     """
     c = _safe_counters(rpc, contract, sorted({lo, hi}), read)
     if c[lo] is _UNKNOWN or c[hi] is _UNKNOWN:
         raise RpcError(f"node cannot answer historic calls at {lo} or {hi}")
     work = [(lo, hi)] if c[lo] != c[hi] else []
-    bad: set[int] = set()
+    bad: set[int] = set(skip)
     changes: list[tuple[int, int | None, int | None]] = []
     rounds = 0
     while work:
@@ -260,6 +262,32 @@ def find_changes(
         work = nxt
         progress(f"bisect round {rounds}: {len(work)} open interval(s), {len(changes)} change(s) pinned")
     return sorted(changes)
+
+
+def before_hardforks(rpc: Any) -> set[int]:
+    """The block before each hardfork the node lists.
+
+    NeoGo can answer 502 to every historic call there (7,299,999 on mainnet), so bisection does not ask:
+    the application log of the hardfork block says whether an update is there, and else the log of the block before.
+    """
+    try:
+        hardforks = rpc.call("getversion").get("protocol", {}).get("hardforks") or []
+    except RpcError:
+        return set()
+    return {hf["blockheight"] - 1 for hf in hardforks if hf.get("blockheight")}
+
+
+def update_changes(rpc: Any, contract: str, lo: int, hi: int, progress: Progress = _quiet) -> list[tuple[int, Any, Any]]:
+    """`find_changes` for the update counter, without asking for the block before a hardfork."""
+
+    def pinpoint(a: int, b: int) -> int:
+        # b first: a hardfork's own update is in the hardfork block, so the blocks before it need not be read
+        for h in (b, *range(a + 1, b)):
+            if locate(rpc, contract, h).get("trigger"):
+                return h
+        return b
+
+    return find_changes(rpc, contract, lo, hi, progress, pinpoint, skip=before_hardforks(rpc))
 
 
 def _hardfork_at(hardforks: list[dict[str, Any]], height: int) -> str | None:
@@ -343,13 +371,7 @@ def build_history(
     hist = History(contract=contract, name=live.manifest["name"], tip=tip, live_counter=live.updatecounter)
     hardforks = rpc.call("getversion").get("protocol", {}).get("hardforks", [])
 
-    def pinpoint(a: int, b: int) -> int:
-        for h in range(a + 1, b + 1):
-            if locate(rpc, contract, h).get("trigger"):
-                return h
-        return b
-
-    changes = find_changes(rpc, contract, 0, tip, progress, pinpoint)
+    changes = update_changes(rpc, contract, 0, tip, progress)
     genesis = counters_at(rpc, contract, [0])[0]
     last = changes[-1][2] if changes else genesis
     if to_tip and (last is None or last < live.updatecounter):
@@ -425,6 +447,8 @@ __all__ = [
     "build_history",
     "counters_at",
     "find_changes",
+    "update_changes",
+    "before_hardforks",
     "hash_to_hex",
     "live_state",
     "bytes_text",

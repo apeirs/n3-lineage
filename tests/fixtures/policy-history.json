@@ -3051,6 +3051,19 @@
 ],
 "state": "HALT"
 },
+"[\"invokescripthistoric\",[8799998,\"DBR7xoHAofcdVDRXtou6jV+f3U5ezBHAHwwLZ2V0Q29udHJhY3QMFP2j+kNG6lMqJY/El92t22Q3yf3/QWJ9W1JK2CQEEc5A\"]]": {
+"exception": null,
+"gasconsumed": "67682",
+"notifications": [],
+"script": "DBR7xoHAofcdVDRXtou6jV+f3U5ezBHAHwwLZ2V0Q29udHJhY3QMFP2j+kNG6lMqJY/El92t22Q3yf3/QWJ9W1JK2CQEEc5A",
+"stack": [
+{
+"type": "Integer",
+"value": "1"
+}
+],
+"state": "HALT"
+},
 "[\"invokescripthistoric\",[8799999,\"DBR7xoHAofcdVDRXtou6jV+f3U5ezBHAHwwLZ2V0Q29udHJhY3QMFP2j+kNG6lMqJY/El92t22Q3yf3/QWJ9W1JK2CQEEc5A\"]]": {
 "exception": null,
 "gasconsumed": "7",

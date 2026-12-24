@@ -78,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: apeirs/n3-lineage@v0.4.3
+      - uses: apeirs/n3-lineage@v0.4.4
         with:
           lockfile: n3-lineage.lock     # default; `rpc:` takes your own node URLs
           second-rpc: https://rpc10.n3.nspcc.ru:10331   # optional: fail (exit 5) if the node lags behind this one
@@ -421,8 +421,9 @@ Run on mainnet on 2026-12-12 against NeoGo 0.124.0 (`mainnet1.neo.coz.io`, `rpc1
   checksum: if a node leaves out a method, an event or a permission, no command here can see it. Compare with a second
   node (`--rpc`) when that matters. The same holds for a node that serves an old counter consistently up to `--until`.
 - NeoGo 0.123 returns HTTP 502 for every historic call at mainnet block 7,299,999 (the block before the Echidna
-  hardfork). The bisection routes around unanswerable heights and finds the block from the application logs
-  instead.
+  hardfork). The bisection therefore never asks for the block before a hardfork, routes around other heights a node
+  cannot answer, and finds the block from the application logs instead. `probe` says so when a value changed at a
+  hardfork block, because the change may then be in the block before it.
 - A contract that was deployed and destroyed between two probes, or destroyed and redeployed (which changes the
   hash anyway), cannot be seen by counter bisection. Destroyed contracts have no `getcontractstate` to start from.
 - The code comparison is per ABI method, not per instruction: it tells you that `transfer` runs different code,

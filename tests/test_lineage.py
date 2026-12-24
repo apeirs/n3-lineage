@@ -1,7 +1,7 @@
 import unittest
 
 from helpers import POLICY, ROUTER, TIP, CounterRpc, replay
-from n3lineage.lineage import build_history, find_changes, resolve
+from n3lineage.lineage import before_hardforks, build_history, find_changes, resolve
 from n3lineage.rpc import RpcError
 
 
@@ -39,6 +39,34 @@ class BisectionTests(unittest.TestCase):
         rpc = CounterRpc(lambda h: 0 if h < 7_299_999 else 1, broken={7_299_999})
         self.assertEqual(find_changes(rpc, ROUTER, 0, 8_000_000, pinpoint=lambda a, b: a + 1),
                          [(7_299_999, 0, 1)])
+
+    def test_does_not_ask_for_the_block_before_a_hardfork(self):
+        # an update at the hardfork block itself, and one hidden in the block before it
+        for at in (7_300_000, 7_299_999):
+            rpc = CounterRpc(lambda h: 0 if h < at else 1)
+            got = find_changes(rpc, ROUTER, 0, 8_000_000, pinpoint=lambda a, b: at, skip={7_299_999})
+            self.assertEqual(got, [(at, 0, 1)])
+            self.assertNotIn(7_299_999, rpc.queried)
+
+    def test_hardfork_heights_come_from_the_node(self):
+        self.assertEqual(before_hardforks(replay("policy-history.json")),
+                         {1_729_999, 4_119_999, 5_449_999, 5_569_999, 7_299_999, 8_799_999, 12_019_999})
+
+        class NoVersion:
+            def call(self, method, params=()):
+                raise RpcError("Method not found", -32601)
+        self.assertEqual(before_hardforks(NoVersion()), set())
+
+    def test_recorded_history_never_asks_for_them(self):
+        rpc, asked = replay("policy-history.json"), []
+        inner = rpc.batch
+        rpc.batch = lambda reqs: (asked.extend(p[0] for m, p in reqs if m == "invokescripthistoric"), inner(reqs))[1]
+        one = rpc.call
+        rpc.call = lambda m, p=(): (asked.extend(p[:1] if m == "getblock" else ()), one(m, p))[1]
+        hist = build_history(rpc, POLICY, TIP)
+        self.assertEqual([v.height for v in hist.versions], [0, 7_300_000, 8_800_000])
+        self.assertIn(7_299_998, asked)
+        self.assertFalse(before_hardforks(rpc) & set(asked))
 
     def test_endpoints_must_answer(self):
         with self.assertRaises(RpcError):
