@@ -13,8 +13,8 @@ from typing import Any
 from . import __version__
 from .check import check_update
 from .diff import Change, diff_states, summarize, upgrade_path
-from .lineage import (History, NoHistoricCalls, TooManyChanges, build_history, counters_at, explain_block,
-                      find_changes, locate, probe_at, resolve, state_at, stderr_progress, _hardfork_at)
+from .lineage import (History, NoHistoricCalls, TooManyChanges, build_history, bytes_text, counters_at, explain_block,
+                      find_changes, live_state, locate, probe_at, resolve, state_at, stderr_progress, _hardfork_at)
 from .model import NATIVE_CONTRACTS, ContractState, script_sha256
 
 
@@ -135,7 +135,11 @@ def cmd_history(ctx: Ctx) -> int:
     first = hist.versions[0] if hist.versions else None
     origin = "genesis" if first and first.kind == "genesis" else (
         f"deploy at block {first.height:,} ({_when(first.time_ms)[:10]})" if first else "?")
-    print(f"{updates} update(s) since {origin}\n")
+    print(f"{updates} update(s) since {origin}")
+    later = (hist.live_counter or 0) - (hist.versions[-1].counter if hist.versions else 0)
+    if a.until is not None and later > 0:
+        print(f"the contract is at v{hist.live_counter} now: {later} later update(s) not listed (--until)")
+    print()
     for v, changes in rows:
         who = (
             f"tx {_short(v.txid)}  by {v.sender}" if v.txid
@@ -144,6 +148,8 @@ def cmd_history(ctx: Ctx) -> int:
         tag = f"v{v.counter}" if v.kind != "destroy" else "--"
         jump = f" x{v.steps}" if v.steps > 1 else ""
         print(f"{tag:<5} {v.kind:<8}{jump} block {v.height:>11,}  {_when(v.time_ms)}  {who}")
+        if v.note:
+            print(f"      note: {v.note}")
         if v.state is not None and (a.verbose or v.kind in ("deploy", "genesis")):
             nef = v.state.nef
             print(f"      compiler {nef.get('compiler')!r}, script sha256 {script_sha256(nef)[:16]}.., "
@@ -161,7 +167,7 @@ def _fmt(v: Any) -> str:
     if isinstance(v, int):
         return f"{v:,}"
     if isinstance(v, bytes):
-        return v.decode() if v.isascii() and v.isprintable() else v.hex()
+        return bytes_text(v)
     return str(v)
 
 
@@ -187,10 +193,17 @@ def cmd_probe(ctx: Ctx) -> int:
             print(f"  block {h:>11,}  {_fmt(v)}")
         return EXIT_ERROR
     updates = find_changes(rpc, contract, lo, tip, _progress(ctx.args))
+    counters = counters_at(rpc, contract, sorted({lo, tip}))
+    for h, value in ends.items():
+        if value is not None and counters[h] is None:
+            raise RpcError(f"{a.method}() answers at block {h:,} but the node shows no contract there: its old state is "
+                           "incomplete (use another --rpc)")
+    updated = {h for h, _b, _c in updates}
     rows = []
     for h, before, after in changes:
         info = explain_block(rpc, contract, h)
         rows.append({"block": h, "time_ms": info["time_ms"], "before": before, "after": after, "txs": info["txs"],
+                     "unread_logs": info["unread"], "logs": info["logs"],
                      "lifecycle": sorted({e for t in info["txs"] for e in t["lifecycle"]} | set(info["persist"]))})
     if a.json:
         print(json.dumps({"contract": contract, "name": name, "method": a.method, "from": lo, "until": tip,
@@ -215,8 +228,17 @@ def cmd_probe(ctx: Ctx) -> int:
             print(f"      tx {_short(t['txid'])}  by {t['sender']}")
             for e in t["events"]:
                 print(f"        {e}")
-        print("      " + (f"contract lifecycle event in this block: {', '.join(r['lifecycle'])}" if r["lifecycle"]
-                          else "no deploy/update/destroy of the contract in this block"))
+        if not r["txs"] and not r["unread_logs"]:
+            print("      the block's application logs show no transaction with an event of this contract")
+        if r["lifecycle"]:
+            print(f"      contract lifecycle event in this block: {', '.join(r['lifecycle'])}")
+        elif r["block"] in updated:
+            print("      the contract's update counter changed in this block, but the application logs show no event for it")
+        elif not r["unread_logs"]:
+            print("      no deploy/update/destroy of the contract in this block")
+        if r["unread_logs"]:
+            print(f"      {r['unread_logs']} of the block's {r['logs']} application log(s) could not be read: transactions "
+                  "or events may be missing here")
     return EXIT_OK
 
 
@@ -236,7 +258,7 @@ def _parse_spec(ctx: Ctx, spec: str) -> ContractState:
     rpc = ctx.rpc(network)
     contract = resolve(rpc, ref)
     if not at:
-        return ContractState.from_rpc(rpc.call("getcontractstate", [contract]))
+        return live_state(rpc, contract)
     if at.startswith("v"):
         # Only the block heights are needed here: bisect once per contract, skip the tx lookups.
         key = (network or ctx.args.network, contract)
@@ -248,8 +270,8 @@ def _parse_spec(ctx: Ctx, spec: str) -> ContractState:
         for h, _before, after in ctx.changes[key]:
             if after == want:
                 st = state_at(rpc, contract, h)
-                if st is None:
-                    break
+                if st is None or st.updatecounter != want:
+                    raise RpcError(f"the node counts v{want} at block {h:,} but has no such state there; use another --rpc")
                 return st
         raise SystemExit(f"{contract} has no version v{want}")
     st = state_at(rpc, contract, int(at.replace(",", "").replace("_", "")))
@@ -286,7 +308,7 @@ def cmd_check(ctx: Ctx) -> int:
     a = ctx.args
     rpc = ctx.rpc()
     contract = resolve(rpc, a.contract)
-    deployed = ContractState.from_rpc(rpc.call("getcontractstate", [contract]))
+    deployed = live_state(rpc, contract)
     nef = a.nef
     if nef is None:
         guess = a.manifest.replace(".manifest.json", ".nef")
@@ -321,7 +343,7 @@ def cmd_status(ctx: Ctx) -> int:
     out, code = [], EXIT_OK
     for ref in a.contracts:
         contract = resolve(rpc, ref)
-        st = ContractState.from_rpc(rpc.call("getcontractstate", [contract]))
+        st = live_state(rpc, contract)
         row = {
             "contract": st.hash,
             "name": st.manifest["name"],
@@ -400,7 +422,7 @@ def cmd_lock(ctx: Ctx) -> int:
     for ref in refs:
         contract = resolve(rpc, ref)
         if a.at is None:
-            st = ContractState.from_rpc(rpc.call("getcontractstate", [contract]))
+            st = live_state(rpc, contract)
         else:
             st = state_at(rpc, contract, a.at)
             if st is None:
@@ -476,7 +498,7 @@ def cmd_verify(ctx: Ctx) -> int:
         old = ContractState.from_rpc(pin["state"])
         r: dict[str, Any] = {"name": pin["name"], "contract": pin["hash"], "pinned": pin["updatecounter"]}
         try:
-            live = ContractState.from_rpc(rpc.call("getcontractstate", [pin["hash"]]))
+            live = live_state(rpc, pin["hash"])
         except RpcError as exc:
             if "unknown contract" not in str(exc).lower():
                 raise
@@ -509,10 +531,14 @@ def cmd_verify(ctx: Ctx) -> int:
         if ups is None:
             print("      (which block: needs a NeoGo node; `n3-lineage history` shows it)")
         for u in ups or []:
-            who = f"tx {_short(u['txid'])}  by {u['sender']}" if u["txid"] else (u["trigger"] or "block") + (
+            who = f"tx {_short(u['txid'])}  by {u['sender']}" if u["txid"] else (u["trigger"] or "tx not found in the block's logs") + (
                 f" (hardfork {u['hardfork']})" if u["hardfork"] else "")
             tag = f"v{u['after']}" if u["after"] is not None else "destroyed"
             print(f"      {tag} at block {u['block']:,}  {_when(u['time_ms'])}  {who}")
+        steps = sum((u["after"] or 0) - (u["before"] or 0) for u in ups or [] if u["after"] is not None)
+        if ups is not None and r["now"] is not None and steps < r["now"] - r["pinned"]:
+            print(f"      ({r['now'] - r['pinned'] - steps} more update(s) after the pin block, which this node's old state "
+                  "does not show)")
         if r["status"] == "destroyed":
             print("      (destroyed: none of its methods can be called any more)" if ups or ups is None else
                   "      (no destroy found after the pin block: this hash may never have existed on this network)")

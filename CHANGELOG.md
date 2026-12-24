@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+Answers with data missing or cut off, found by removing one item at a time from recorded mainnet answers:
+
+- `history` and `diff` stop (exit 2) when a counted version has no state, when the node's oldest state is not the
+  deploy, or when its old state ends before the current version. They printed a shorter or wrong history, exit 0.
+- `history` says when an update's transaction was not found and when the counter jumps by more than the block's Update
+  events; `verify` says how many updates it could not place; `--until` names the later updates it leaves out.
+- `check`, `diff`, `status`, `lock` and `verify` stop when the current NEF does not match its own checksum.
+- `probe` no longer reads an empty result as the value None, and no longer prints "no deploy/update/destroy" when an
+  application log is missing or when its own bisection found an update in that block.
+- `probe` crashed on text values and text event arguments (`'bytes' object has no attribute 'isprintable'`).
+
 ## 0.4.2 (2026-12-24)
 
 - C# nodes on neo-cli 3.11.6 refuse JSON-RPC batches of more than 10 requests, so commands that send larger batches

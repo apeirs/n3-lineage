@@ -402,6 +402,12 @@ Run on mainnet on 2026-12-12 against NeoGo 0.124.0 (`mainnet1.neo.coz.io`, `rpc1
   state (`KeepOnlyLatestState: false`, the default). The COZ public mainnet and testnet nodes do. C# neo-cli
   nodes do not have this method; see the table below.
 - `probe` finds changes by bisection; see above for the change-and-change-back case it cannot see.
+- The answers come from the node you ask and carry no proof. Gaps that contradict something else the node says stop
+  the command with exit 2 (a version without its state, an oldest state that is not the deploy, a newest counter behind
+  the current contract, a NEF that does not match its checksum) or are named in the output (a transaction, an event or
+  an application log that was not found, a counter that jumps by more than the block's Update events). A manifest has no
+  checksum: if a node leaves out a method, an event or a permission, no command here can see it. Compare with a second
+  node (`--rpc`) when that matters. The same holds for a node that serves an old counter consistently up to `--until`.
 - NeoGo 0.123 returns HTTP 502 for every historic call at mainnet block 7,299,999 (the block before the Echidna
   hardfork). The bisection routes around unanswerable heights and finds the block from the application logs
   instead.
