@@ -14,7 +14,8 @@ from . import __version__
 from .check import check_update
 from .diff import Change, diff_states, summarize, upgrade_path
 from .lineage import (History, NoHistoricCalls, TooManyChanges, build_history, bytes_text, counters_at, explain_block,
-                      find_changes, live_state, locate, probe_at, resolve, state_at, stderr_progress, _hardfork_at)
+                      find_changes, live_state, locate, probe_at, resolve, state_at, stderr_progress, _hardfork_at,
+                      before_hardforks, update_changes)
 from .model import NATIVE_CONTRACTS, ContractState, script_sha256
 
 
@@ -182,8 +183,9 @@ def cmd_probe(ctx: Ctx) -> int:
     read = lambda r, c, hs: probe_at(r, c, a.method, hs)  # noqa: E731
     ends = read(rpc, contract, sorted({lo, tip}))
     dec = probe_at(rpc, contract, "decimals", [tip])[tip] if a.method == "totalSupply" else None
+    skipped = before_hardforks(rpc)
     try:
-        changes = find_changes(rpc, contract, lo, tip, _progress(ctx.args), read=read, limit=a.limit)
+        changes = find_changes(rpc, contract, lo, tip, _progress(ctx.args), read=read, limit=a.limit, skip=skipped)
     except TooManyChanges:
         step = max((tip - lo) // 12, 1)
         hs = sorted({*range(lo, tip, step), tip})
@@ -192,7 +194,7 @@ def cmd_probe(ctx: Ctx) -> int:
         for h, v in read(rpc, contract, hs).items():
             print(f"  block {h:>11,}  {_fmt(v)}")
         return EXIT_ERROR
-    updates = find_changes(rpc, contract, lo, tip, _progress(ctx.args))
+    updates = update_changes(rpc, contract, lo, tip, _progress(ctx.args))
     counters = counters_at(rpc, contract, sorted({lo, tip}))
     for h, value in ends.items():
         if value is not None and counters[h] is None:
@@ -204,6 +206,7 @@ def cmd_probe(ctx: Ctx) -> int:
         info = explain_block(rpc, contract, h)
         rows.append({"block": h, "time_ms": info["time_ms"], "before": before, "after": after, "txs": info["txs"],
                      "unread_logs": info["unread"], "logs": info["logs"],
+                     "block_before_not_asked": h - 1 in skipped and h - 1 > lo,
                      "lifecycle": sorted({e for t in info["txs"] for e in t["lifecycle"]} | set(info["persist"]))})
     if a.json:
         print(json.dumps({"contract": contract, "name": name, "method": a.method, "from": lo, "until": tip,
@@ -224,6 +227,9 @@ def cmd_probe(ctx: Ctx) -> int:
         b, c = r["before"], r["after"]
         delta = f"  ({c - b:+,})" if isinstance(b, int) and isinstance(c, int) else ""
         print(f"block {r['block']:>11,}  {_when(r['time_ms'])}  {_fmt(b)} -> {_fmt(c)}{delta}")
+        if r["block_before_not_asked"]:
+            print(f"      a hardfork block; the state at block {r['block'] - 1:,} was not asked for, so the change may be "
+                  "in either of the two")
         for t in r["txs"]:
             print(f"      tx {_short(t['txid'])}  by {t['sender']}")
             for e in t["events"]:
@@ -264,7 +270,7 @@ def _parse_spec(ctx: Ctx, spec: str) -> ContractState:
         key = (network or ctx.args.network, contract)
         if key not in ctx.changes:
             tip = ctx.args.until if ctx.args.until is not None else rpc.call("getblockcount") - 1
-            found = find_changes(rpc, contract, 0, tip, _progress(ctx.args))
+            found = update_changes(rpc, contract, 0, tip, _progress(ctx.args))
             ctx.changes[key] = [(0, None, c) for c in [counters_at(rpc, contract, [0])[0]] if c is not None] + found
         want = int(at[1:])
         for h, _before, after in ctx.changes[key]:
@@ -449,7 +455,7 @@ def cmd_lock(ctx: Ctx) -> int:
 def _update_blocks(rpc: Any, contract: str, lo: int, hi: int) -> list[dict[str, Any]] | None:
     """Blocks in (lo, hi] where the contract was updated, with tx and sender; None if the node cannot tell."""
     try:
-        found = find_changes(rpc, contract, lo, hi)
+        found = update_changes(rpc, contract, lo, hi)
     except NoHistoricCalls:
         return None
     hardforks = rpc.call("getversion").get("protocol", {}).get("hardforks", []) if found else []

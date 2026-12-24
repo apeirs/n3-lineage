@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import tempfile
 import unittest
 
 from helpers import FIX, FLM, CounterRpc, replay
@@ -75,6 +76,26 @@ class ProbeTests(unittest.TestCase):
         j = json.loads(out)
         self.assertEqual((j["changes"][0]["block"], j["changes"][0]["txs"][0]["txid"]), (JUMP, TX))
         self.assertEqual(j["updates"], [])
+
+    def test_change_at_a_hardfork_block_names_the_unasked_block(self):
+        # the recorded supply jump, on a node that lists a hardfork at that block
+        with open(os.path.join(FIX, "flm-probe.json"), encoding="utf-8") as fh:
+            tape = json.load(fh)
+        tape['["getversion",[]]']["protocol"]["hardforks"] = [{"name": "Test", "blockheight": JUMP}]
+        gone = [k for k in tape if k.startswith(f'["invokescripthistoric",[{JUMP - 1},')]
+        for k in gone:
+            del tape[k]  # asking for it would fail the replay
+        near = next(k for k in tape if k.startswith('["invokescripthistoric",[12782702,'))
+        for h in range(JUMP - 4, JUMP - 1):
+            tape.setdefault(near.replace("12782702", str(h)), tape[near])
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "tape.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(tape, fh)
+            code, out, _ = run("probe", FLM, "--from", "12782000", "--until", "12783000", "-q", "--replay", path)
+        self.assertTrue(gone)
+        self.assertEqual(code, 0)
+        self.assertIn(f"a hardfork block; the state at block {JUMP - 1:,} was not asked for", out)
 
     def test_too_many_changes_shows_samples(self):
         code, out, err = run("probe", FLM, "--from", "12532215", "--until", "13032215", "--limit", "5", "-q",

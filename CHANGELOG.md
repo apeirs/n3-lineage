@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.4 (2026-12-24)
+
+- `history`, `verify`, `diff` and `probe` no longer ask a node for the block before a hardfork. NeoGo 0.123 answers 502
+  to every historic call at 7,299,999, and each run sent that request to every endpoint in turn. The update is found from
+  the application log of the hardfork block, as before.
+- `probe` says when a value changed at a hardfork block, because the change may be in the block before it.
+- README samples after the Huyao hardfork (mainnet block 15,990,000, 2026-12-24).
+
 ## 0.4.3 (2026-12-24)
 
 Answers with data missing or cut off, found by removing one item at a time from recorded mainnet answers:
