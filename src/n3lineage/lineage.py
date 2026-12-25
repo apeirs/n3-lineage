@@ -326,28 +326,36 @@ def _lifecycle_hits(log: dict[str, Any], contract_le: bytes) -> list[tuple[str, 
 
 
 def locate(rpc: Any, contract: str, height: int) -> dict[str, Any]:
-    """Find the tx (or OnPersist step) in `height` that emitted the contract's Deploy/Update event."""
+    """Find the tx (or OnPersist step) in `height` that emitted the contract's Deploy/Update event.
+
+    "unread" in the result: it was not found, and the node refused this many of the block's application logs (and why).
+    """
     contract_le = bytes.fromhex(contract[2:])[::-1]
     block = _block(rpc, height)
     info: dict[str, Any] = {"time_ms": block.get("time")}
     txs = block["tx"]
     # Transactions whose script mentions the contract hash are the likely ones; check them first.
     ordered = sorted(txs, key=lambda t: contract_le not in base64.b64decode(t.get("script", "")))
+    refused: list[RpcError] = []
     for tx in ordered:
         try:
             log = rpc.call("getapplicationlog", [tx["hash"]])
-        except RpcError:
+        except RpcError as exc:
+            refused.append(exc)
             continue
         if _lifecycle_hits(log, contract_le):
             info.update(txid=tx["hash"], sender=tx.get("sender"), trigger="Application")
             return info
     try:
         blog = rpc.call("getapplicationlog", [block["hash"]])
-    except RpcError:
+    except RpcError as exc:
+        refused.append(exc)
         blog = {}
     hits = _lifecycle_hits(blog, contract_le)
     if hits:
         info.update(trigger=hits[0][1] or "OnPersist")
+    elif refused:
+        info["unread"] = f"{len(refused)} of the block's {len(txs) + 1} application log(s) could not be read ({refused[0]})"
     return info
 
 
@@ -415,7 +423,7 @@ def build_history(
                 v.note = (f"the counter went up by {want} here, but the block's logs show {names.count('Update')} Update "
                           "event(s): a version may be missing")
         elif v.trigger is None:
-            v.note = "no matching event in the block's application logs, so its transaction is unknown"
+            v.note = (info.get("unread") or "no matching event in the block's application logs") + ", so its transaction is unknown"
 
     if with_states:
         progress("reading the contract state of every version")

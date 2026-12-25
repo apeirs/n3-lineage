@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 (2026-12-25)
+
+- `history`, `verify`: when the node refused application logs of an update's block, the output said "no matching event in the
+  block's application logs" or "tx not found in the block's logs". It now says how many logs could not be read and the
+  node's reason. The versions found and the exit codes are unchanged.
+
 ## 0.4.4 (2026-12-24)
 
 - `history`, `verify`, `diff` and `probe` no longer ask a node for the block before a hardfork. NeoGo 0.123 answers 502
