@@ -11,6 +11,7 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from helpers import FIX, FLM, ROUTER, TIP, build, load_json
 from n3lineage import cli
@@ -147,6 +148,30 @@ class GapTests(unittest.TestCase):
         code, out, _ = self.history(lambda m, p, r: r)
         self.assertNotIn("note:", out)
         self.assertNotIn("later update(s)", out)
+
+    def test_refused_logs_are_not_searched_logs(self):
+        # was: "no matching event in the block's application logs" and "tx not found in the block's logs", for logs the
+        # node did not give. Codes: C# neo-node 3.11.6, C# neo-node 3.11.3, a node without application logs.
+        real = ReplayRpc.call
+        lock = os.path.join(self.dir, "x.lock")
+        pins = load_json(PINS)
+        pins["contracts"] = [c for c in pins["contracts"] if c["hash"] == BNEO]
+        with open(lock, "w", encoding="utf-8") as fh:
+            json.dump(pins, fh)
+        for text, number in (("Unknown script container", -105), ("Invalid params - Unknown transaction/blockhash", -32602),
+                             ("Method not found - getapplicationlog", -32601)):
+            def call(rpc, m, p=()):
+                if m == "getapplicationlog":
+                    raise RpcError(text, number)
+                return real(rpc, m, p)
+            with self.subTest(code=number), mock.patch.object(ReplayRpc, "call", call), mock.patch.object(cli, "_now", lambda: 0):
+                code, out, _ = self.history(lambda m, p, r: r)
+                self.assertEqual(code, 0)
+                self.assertEqual(out.count(f"application log(s) could not be read ({text}), so its transaction is unknown"), 12)
+                self.assertNotIn("no matching event", out)
+                code, out, _ = self.run_cli("verify-5500000.json", lambda m, p, r: r, "verify", lock)
+                self.assertEqual(code, 3)
+                self.assertRegex(out, rf"v2 at block 9,444,580 .*  tx unknown: \d+ of the block's \d+ .* could not be read \({text}\)")
 
     # -- current state: diff, check, status, lock, verify
     def test_cut_script_fails_the_nef_checksum(self):

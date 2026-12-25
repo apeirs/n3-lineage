@@ -464,6 +464,7 @@ def _update_blocks(rpc: Any, contract: str, lo: int, hi: int) -> list[dict[str, 
         info = locate(rpc, contract, h)
         out.append({"block": h, "before": before, "after": after, "time_ms": info.get("time_ms"),
                     "txid": info.get("txid"), "sender": info.get("sender"), "trigger": info.get("trigger"),
+                    "unread": info.get("unread"),
                     "hardfork": _hardfork_at(hardforks, h)})
     return out
 
@@ -537,7 +538,8 @@ def cmd_verify(ctx: Ctx) -> int:
         if ups is None:
             print("      (which block: needs a NeoGo node; `n3-lineage history` shows it)")
         for u in ups or []:
-            who = f"tx {_short(u['txid'])}  by {u['sender']}" if u["txid"] else (u["trigger"] or "tx not found in the block's logs") + (
+            who = f"tx {_short(u['txid'])}  by {u['sender']}" if u["txid"] else (
+                u["trigger"] or (f"tx unknown: {u['unread']}" if u["unread"] else "tx not found in the block's logs")) + (
                 f" (hardfork {u['hardfork']})" if u["hardfork"] else "")
             tag = f"v{u['after']}" if u["after"] is not None else "destroyed"
             print(f"      {tag} at block {u['block']:,}  {_when(u['time_ms'])}  {who}")
